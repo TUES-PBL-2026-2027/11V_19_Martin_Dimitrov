@@ -18,3 +18,4 @@ management:
 
 notiflow:
   invite-code: ${NOTIFLOW_INVITE_CODE}
+  encryption-key: ${NOTIFLOW_ENCRYPTION_KEY}

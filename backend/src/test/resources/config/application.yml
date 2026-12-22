@@ -4,3 +4,4 @@ spring:
 
 notiflow:
   invite-code: test-invite
+  encryption-key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=
