@@ -2,6 +2,9 @@ package com.notiflow.notifications.adapters.persistence;
 
 import com.notiflow.notifications.application.port.NotificationRepository;
 import com.notiflow.notifications.domain.Notification;
+import com.notiflow.notifications.domain.NotificationStatus;
+import com.notiflow.shared.Channel;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -37,5 +40,12 @@ class JpaNotificationRepository implements NotificationRepository {
     @Override
     public List<Notification> findByRequest(UUID requestId) {
         return notifications.findByRequestId(requestId).stream().map(NotificationEntity::toDomain).toList();
+    }
+
+    @Override
+    public List<Notification> search(UUID businessId, Channel channel, NotificationStatus status, int page, int size) {
+        return notifications.search(businessId, channel, status, PageRequest.of(page, size)).stream()
+                .map(NotificationEntity::toDomain)
+                .toList();
     }
 }

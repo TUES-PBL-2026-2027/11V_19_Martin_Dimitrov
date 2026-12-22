@@ -37,6 +37,19 @@ class ArchitectureTest {
     static final ArchRule modulesUseOnlyInterfacesAndEventsOfOthers = classes()
             .should(onlyUsePublishedTypesOfOtherModules());
 
+    @ArchTest
+    static final ArchRule notificationsDoNotKnowDelivery = noClasses().that().resideInAPackage("..notifications..")
+            .should().dependOnClassesThat().resideInAPackage("..delivery..");
+
+    @ArchTest
+    static final ArchRule nothingDependsOnTimeline = noClasses().that().resideOutsideOfPackage("..timeline..")
+            .should().dependOnClassesThat().resideInAPackage("..timeline..");
+
+    @ArchTest
+    static final ArchRule timelineHasNoTables = noClasses().that().resideInAPackage("..timeline..")
+            .should().dependOnClassesThat().resideInAnyPackage("jakarta.persistence..", "org.springframework.data..",
+                    "org.springframework.jdbc..");
+
     private static boolean isPublishedByItsModule(JavaClass target) {
         boolean isContract = target.isInterface() || target.isRecord() || target.isEnum();
         return isContract && (target.getPackageName().endsWith(".application")
