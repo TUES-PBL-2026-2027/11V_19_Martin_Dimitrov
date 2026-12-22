@@ -4,5 +4,7 @@ spring:
 
 notiflow:
   invite-code: test-invite
+  delivery:
+    enabled: false
   mail-from: notiflow@example.com
   encryption-key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=

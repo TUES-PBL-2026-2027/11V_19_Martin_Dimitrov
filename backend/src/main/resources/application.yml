@@ -9,6 +9,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  task:
+    scheduling:
+      pool:
+        size: ${notiflow.delivery.workers}
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
     port: ${MAIL_PORT:587}
@@ -37,5 +41,8 @@ notiflow:
   encryption-key: ${NOTIFLOW_ENCRYPTION_KEY}
   mail-from: ${MAIL_FROM}
   delivery:
+    enabled: true
+    workers: 4
+    poll-interval: 1s
     lease: 2m
     retry-delays: 30s, 2m, 10m, 1h
