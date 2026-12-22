@@ -43,6 +43,7 @@ class ChannelSettingsTest {
 
         assertThat(updated).isEqualTo(stored.withEnabled(true));
         verify(configs).save(updated);
+        assertThat(settings.credential(BUSINESS_ID, Channel.TELEGRAM)).isEqualTo(TOKEN);
     }
 
     @Test

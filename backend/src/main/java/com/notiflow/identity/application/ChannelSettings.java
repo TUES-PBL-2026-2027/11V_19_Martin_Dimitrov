@@ -12,7 +12,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 @Service
-public class ChannelSettings implements EnabledChannels {
+public class ChannelSettings implements EnabledChannels, ChannelCredentials {
 
     private final ChannelConfigRepository configs;
     private final Clock clock;
@@ -42,6 +42,11 @@ public class ChannelSettings implements EnabledChannels {
     @Override
     public boolean isEnabled(UUID businessId, Channel channel) {
         return get(businessId, channel).enabled();
+    }
+
+    @Override
+    public String credential(UUID businessId, Channel channel) {
+        return get(businessId, channel).credential();
     }
 
     private ChannelConfig get(UUID businessId, Channel channel) {
