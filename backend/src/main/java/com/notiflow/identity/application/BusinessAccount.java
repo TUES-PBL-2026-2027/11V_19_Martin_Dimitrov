@@ -30,7 +30,7 @@ public class BusinessAccount implements BusinessProfiles {
     @Override
     public Profile profile(UUID businessId) {
         Business business = get(businessId);
-        return new Profile(business.messagePrefix(), business.messageSuffix());
+        return new Profile(business.messagePrefix(), business.messageSuffix(), business.allowedOrigins());
     }
 
     @Transactional

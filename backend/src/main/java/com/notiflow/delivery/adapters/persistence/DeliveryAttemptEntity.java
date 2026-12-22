@@ -1,6 +1,7 @@
 package com.notiflow.delivery.adapters.persistence;
 
 import com.notiflow.delivery.domain.DeliveryAttempt;
+import com.notiflow.delivery.domain.DeliveryResult;
 import com.notiflow.delivery.domain.DeliveryResult.Outcome;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -34,5 +35,10 @@ class DeliveryAttemptEntity {
         outcome = attempt.result().outcome();
         errorMessage = attempt.result().error();
         attemptedAt = attempt.attemptedAt();
+    }
+
+    DeliveryAttempt toDomain() {
+        return new DeliveryAttempt(id, notificationId, attemptNumber, new DeliveryResult(outcome, errorMessage),
+                attemptedAt);
     }
 }

@@ -12,6 +12,7 @@ import com.notiflow.notifications.domain.NotificationRequest;
 import com.notiflow.notifications.domain.NotificationStatus;
 import com.notiflow.notifications.domain.Target;
 import com.notiflow.notifications.domain.event.NotificationQueued;
+import com.notiflow.notifications.domain.event.NotificationStatusChanged;
 import com.notiflow.shared.Channel;
 import com.notiflow.shared.ConflictException;
 import com.notiflow.shared.InvalidRequestException;
@@ -38,7 +39,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class SendNotificationsTest {
@@ -64,7 +64,7 @@ class SendNotificationsTest {
     void acceptEverything() {
         when(requests.insertIfAbsent(any())).thenReturn(true);
         when(enabledChannels.isEnabled(eq(BUSINESS_ID), any())).thenReturn(true);
-        when(profiles.profile(BUSINESS_ID)).thenReturn(new BusinessProfiles.Profile("[Acme] ", " Bye"));
+        when(profiles.profile(BUSINESS_ID)).thenReturn(new BusinessProfiles.Profile("[Acme] ", " Bye", List.of()));
     }
 
     @Test
@@ -96,7 +96,16 @@ class SendNotificationsTest {
 
         Notification email = saved(2).get(1);
         verify(events).publishEvent(new NotificationQueued(email.id(), NOW));
-        verifyNoMoreInteractions(events);
+        verify(events, times(1)).publishEvent(any(NotificationQueued.class));
+    }
+
+    @Test
+    void publishesTheFirstStatusOfEveryNotification() {
+        sendNotifications.send(BUSINESS_ID, "key", message(INBOX, EMAIL));
+
+        for (Notification notification : saved(2)) {
+            verify(events).publishEvent(NotificationStatusChanged.of(notification));
+        }
     }
 
     @Test

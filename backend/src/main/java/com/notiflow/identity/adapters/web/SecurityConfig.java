@@ -1,45 +1,68 @@
 package com.notiflow.identity.adapters.web;
 
 import com.notiflow.identity.application.BusinessAccount;
+import com.notiflow.identity.application.Login;
+import com.notiflow.shared.web.SecurityErrors;
 import jakarta.servlet.DispatcherType;
-import org.springframework.beans.factory.annotation.Qualifier;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
-import org.springframework.web.servlet.HandlerExceptionResolver;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration
 class SecurityConfig {
+
+    private static final String SESSION_PATH = "/api/v1/session";
+    private static final RequestMatcher REGISTRATION =
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/businesses");
+    private static final RequestMatcher LOGOUT =
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.DELETE, SESSION_PATH);
 
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /** Clients use an API key. The dashboard uses a session cookie and must send a CSRF token. */
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, BusinessAccount account,
-                                    @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) {
+    SecurityFilterChain apiSecurity(HttpSecurity http, BusinessAccount account, Login login, SecurityErrors errors) {
         return http
-                .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.spa().ignoringRequestMatchers(REGISTRATION, SecurityConfig::hasApiKey))
+                .requestCache(AbstractHttpConfigurer::disable)
+                .authenticationProvider(new LoginAuthenticationProvider(login))
+                .formLogin(form -> form
+                        .loginProcessingUrl(SESSION_PATH)
+                        .usernameParameter("email")
+                        .successHandler((request, response, authentication) ->
+                                response.setStatus(HttpStatus.NO_CONTENT.value()))
+                        .failureHandler(errors::commence))
+                .logout(logout -> logout
+                        .logoutRequestMatcher(LOGOUT)
+                        .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
                 .authorizeHttpRequests(requests -> requests
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/businesses").permitAll()
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
+                        .requestMatchers(REGISTRATION).permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new ApiKeyFilter(account), AuthorizationFilter.class)
                 .exceptionHandling(handling -> handling
-                        .authenticationEntryPoint((request, response, e) ->
-                                errors.resolveException(request, response, null, e))
-                        .accessDeniedHandler((request, response, e) ->
-                                errors.resolveException(request, response, null, e)))
+                        .authenticationEntryPoint(errors)
+                        .accessDeniedHandler(errors))
                 .build();
+    }
+
+    // Browsers cannot add this header to a forged request, and a wrong key is rejected even with a session.
+    private static boolean hasApiKey(HttpServletRequest request) {
+        return request.getHeader(ApiKeyFilter.HEADER) != null;
     }
 }

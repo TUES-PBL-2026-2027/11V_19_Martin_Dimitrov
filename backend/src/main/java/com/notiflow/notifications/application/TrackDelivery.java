@@ -2,6 +2,8 @@ package com.notiflow.notifications.application;
 
 import com.notiflow.notifications.application.port.NotificationRepository;
 import com.notiflow.notifications.domain.Notification;
+import com.notiflow.notifications.domain.event.NotificationStatusChanged;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,10 +16,12 @@ import java.util.function.UnaryOperator;
 class TrackDelivery implements NotificationDelivery {
 
     private final NotificationRepository notifications;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    TrackDelivery(NotificationRepository notifications, Clock clock) {
+    TrackDelivery(NotificationRepository notifications, ApplicationEventPublisher events, Clock clock) {
         this.notifications = notifications;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -46,6 +50,7 @@ class TrackDelivery implements NotificationDelivery {
     private Notification update(UUID notificationId, UnaryOperator<Notification> transition) {
         Notification updated = transition.apply(notifications.get(notificationId));
         notifications.save(updated);
+        events.publishEvent(NotificationStatusChanged.of(updated));
         return updated;
     }
 }

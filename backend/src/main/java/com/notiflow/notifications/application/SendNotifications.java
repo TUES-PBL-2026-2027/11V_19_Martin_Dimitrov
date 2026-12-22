@@ -11,6 +11,7 @@ import com.notiflow.notifications.domain.Notification;
 import com.notiflow.notifications.domain.NotificationRequest;
 import com.notiflow.notifications.domain.Target;
 import com.notiflow.notifications.domain.event.NotificationQueued;
+import com.notiflow.notifications.domain.event.NotificationStatusChanged;
 import com.notiflow.shared.Channel;
 import com.notiflow.shared.ConflictException;
 import com.notiflow.shared.InvalidRequestException;
@@ -63,6 +64,7 @@ public class SendNotifications {
             return originalResult(request);
         }
         List<Notification> created = command.targets().stream().map(target -> create(request, target, command)).toList();
+        created.forEach(notification -> events.publishEvent(NotificationStatusChanged.of(notification)));
         return Accepted.of(request.id(), created);
     }
 
