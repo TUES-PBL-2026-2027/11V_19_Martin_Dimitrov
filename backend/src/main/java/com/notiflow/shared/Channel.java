@@ -4,5 +4,9 @@ public enum Channel {
     EMAIL,
     TELEGRAM,
     DISCORD,
-    IN_APP
+    IN_APP;
+
+    public boolean hasSubject() {
+        return this == EMAIL || this == IN_APP;
+    }
 }
