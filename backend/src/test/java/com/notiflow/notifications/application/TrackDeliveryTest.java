@@ -5,8 +5,10 @@ import com.notiflow.notifications.domain.Message;
 import com.notiflow.notifications.domain.Notification;
 import com.notiflow.notifications.domain.NotificationStatus;
 import com.notiflow.notifications.domain.Target;
+import com.notiflow.notifications.domain.event.NotificationStatusChanged;
 import com.notiflow.shared.Channel;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -19,12 +21,14 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class TrackDeliveryTest {
 
     final NotificationRepository notifications = mock();
-    final TrackDelivery delivery = new TrackDelivery(notifications, Clock.systemUTC());
+    final ApplicationEventPublisher events = mock();
+    final TrackDelivery delivery = new TrackDelivery(notifications, events, Clock.systemUTC());
 
     @Test
     void returnsTheMessageWhenSendingStarts() {
@@ -54,6 +58,7 @@ class TrackDeliveryTest {
 
         assertThatThrownBy(() -> delivery.startSending(sent)).isInstanceOf(IllegalStateException.class);
         verify(notifications, never()).save(any());
+        verifyNoInteractions(events);
     }
 
     private Notification notification(NotificationStatus status) {
@@ -66,5 +71,7 @@ class TrackDeliveryTest {
 
     private void verifySaved(NotificationStatus status) {
         verify(notifications).save(argThat(notification -> notification.status() == status));
+        verify(events).publishEvent(
+                argThat((NotificationStatusChanged event) -> event.status().equals(status.name())));
     }
 }
