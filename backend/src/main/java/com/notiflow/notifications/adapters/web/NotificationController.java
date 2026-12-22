@@ -1,8 +1,11 @@
 package com.notiflow.notifications.adapters.web;
 
+import com.notiflow.notifications.application.NotificationQueries;
 import com.notiflow.notifications.application.SendCommand;
 import com.notiflow.notifications.application.SendNotifications;
 import com.notiflow.notifications.domain.Message;
+import com.notiflow.notifications.domain.Notification;
+import com.notiflow.notifications.domain.NotificationStatus;
 import com.notiflow.notifications.domain.Target;
 import com.notiflow.shared.Channel;
 import jakarta.validation.Valid;
@@ -12,6 +15,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -19,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -28,9 +34,11 @@ import java.util.UUID;
 class NotificationController {
 
     private final SendNotifications sendNotifications;
+    private final NotificationQueries queries;
 
-    NotificationController(SendNotifications sendNotifications) {
+    NotificationController(SendNotifications sendNotifications, NotificationQueries queries) {
         this.sendNotifications = sendNotifications;
+        this.queries = queries;
     }
 
     @PostMapping
@@ -39,6 +47,21 @@ class NotificationController {
                                     @RequestHeader("Idempotency-Key") String idempotencyKey,
                                     @Valid @RequestBody SendRequest request) {
         return sendNotifications.send(businessId, idempotencyKey, request.toCommand());
+    }
+
+    @GetMapping("/{id}")
+    NotificationResponse get(@AuthenticationPrincipal UUID businessId, @PathVariable UUID id) {
+        return NotificationResponse.from(queries.get(businessId, id));
+    }
+
+    record NotificationResponse(UUID id, UUID requestId, Channel channel, String recipient, String subject, String body,
+                                NotificationStatus status, Instant createdAt, Instant updatedAt) {
+
+        static NotificationResponse from(Notification notification) {
+            return new NotificationResponse(notification.id(), notification.requestId(), notification.channel(),
+                    notification.target().recipient(), notification.message().subject(), notification.message().body(),
+                    notification.status(), notification.createdAt(), notification.updatedAt());
+        }
     }
 
     record SendRequest(

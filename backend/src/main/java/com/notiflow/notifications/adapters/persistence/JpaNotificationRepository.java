@@ -5,6 +5,7 @@ import com.notiflow.notifications.domain.Notification;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -21,6 +22,11 @@ class JpaNotificationRepository implements NotificationRepository {
     @Override
     public void save(Notification notification) {
         notifications.save(new NotificationEntity(notification, requests.getReferenceById(notification.requestId())));
+    }
+
+    @Override
+    public Optional<Notification> find(UUID businessId, UUID id) {
+        return notifications.findByRequestBusinessIdAndId(businessId, id).map(NotificationEntity::toDomain);
     }
 
     @Override
