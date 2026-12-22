@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-public class BusinessAccount {
+public class BusinessAccount implements BusinessProfiles {
 
     private final BusinessRepository businesses;
 
@@ -25,6 +25,12 @@ public class BusinessAccount {
 
     public Business get(UUID businessId) {
         return businesses.findById(businessId).orElseThrow();
+    }
+
+    @Override
+    public Profile profile(UUID businessId) {
+        Business business = get(businessId);
+        return new Profile(business.messagePrefix(), business.messageSuffix());
     }
 
     @Transactional

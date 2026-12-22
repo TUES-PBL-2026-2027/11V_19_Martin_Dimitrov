@@ -1,0 +1,37 @@
+package com.notiflow.notifications.application;
+
+import com.notiflow.notifications.application.port.InboxRepository;
+import com.notiflow.notifications.domain.InboxMessage;
+import com.notiflow.shared.NotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class Inbox {
+
+    private final InboxRepository messages;
+    private final Clock clock;
+
+    Inbox(InboxRepository messages, Clock clock) {
+        this.messages = messages;
+        this.clock = clock;
+    }
+
+    /** Newest messages first. */
+    public List<InboxMessage> list(UUID businessId, String recipient, int page, int size) {
+        return messages.findByRecipient(businessId, recipient, page, size);
+    }
+
+    @Transactional
+    public InboxMessage markRead(UUID businessId, UUID messageId) {
+        InboxMessage message = messages.find(businessId, messageId)
+                .orElseThrow(() -> new NotFoundException("Message not found"))
+                .markRead(clock.instant());
+        messages.save(message);
+        return message;
+    }
+}

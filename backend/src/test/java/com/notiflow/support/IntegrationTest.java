@@ -13,6 +13,6 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({PostgresContainer.class, TestBusinesses.class})
+@Import({PostgresContainer.class, TestBusinesses.class, TestApi.class})
 public @interface IntegrationTest {
 }
