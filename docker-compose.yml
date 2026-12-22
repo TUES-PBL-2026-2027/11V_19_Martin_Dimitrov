@@ -1,0 +1,45 @@
+name: notiflow
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: notiflow
+      POSTGRES_USER: notiflow
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    networks:
+      - notiflow
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "notiflow", "-d", "notiflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/notiflow
+      DATABASE_USERNAME: notiflow
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+      NOTIFLOW_INVITE_CODE: ${NOTIFLOW_INVITE_CODE:?}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - notiflow
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 60s
+
+networks:
+  notiflow:
+
+volumes:
+  postgres-data:
