@@ -6,5 +6,7 @@ notiflow:
   invite-code: test-invite
   delivery:
     enabled: false
+  telegram-url: http://localhost:1
+  discord-url: http://localhost:1
   mail-from: notiflow@example.com
   encryption-key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=

@@ -35,10 +35,13 @@ class NotificationController {
 
     private final SendNotifications sendNotifications;
     private final NotificationQueries queries;
+    private final SendRateLimiter rateLimiter;
 
-    NotificationController(SendNotifications sendNotifications, NotificationQueries queries) {
+    NotificationController(SendNotifications sendNotifications, NotificationQueries queries,
+                           SendRateLimiter rateLimiter) {
         this.sendNotifications = sendNotifications;
         this.queries = queries;
+        this.rateLimiter = rateLimiter;
     }
 
     @PostMapping
@@ -46,6 +49,7 @@ class NotificationController {
     SendNotifications.Accepted send(@AuthenticationPrincipal UUID businessId,
                                     @RequestHeader("Idempotency-Key") String idempotencyKey,
                                     @Valid @RequestBody SendRequest request) {
+        rateLimiter.check(businessId);
         return sendNotifications.send(businessId, idempotencyKey, request.toCommand());
     }
 

@@ -10,6 +10,8 @@ import com.notiflow.support.TestBusinesses;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -88,6 +90,22 @@ class DeliveryWorkerIntegrationTest {
         worker.run();
         assertStatus(delayed, "SENT");
         assertStatus(rejected, "FAILED");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "TELEGRAM, 123456, 1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "DISCORD,, https://discord.com/api/webhooks/1/abc"})
+    void anUnreachableChannelIsRetriedWithoutLeakingItsCredential(String channel, String target, String credential)
+            throws Exception {
+        api.enable(business, channel, credential);
+        UUID id = api.sendOne(business, channel, target);
+
+        worker.run();
+
+        assertStatus(id, "RETRYING");
+        assertThat(jdbc.queryForObject("SELECT error_message FROM delivery_attempts WHERE notification_id = ?",
+                String.class, id)).isEqualTo("The channel is not available");
     }
 
     private void assertStatus(UUID id, String status) throws Exception {
