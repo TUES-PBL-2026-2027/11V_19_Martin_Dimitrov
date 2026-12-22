@@ -8,9 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -62,6 +64,36 @@ class BusinessIntegrationTest {
         mvc.perform(get("/api/v1/business").header("X-API-Key", newKey))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(business.id().toString()));
+    }
+
+    @Test
+    void updatesOnlyItsOwnProfile() throws Exception {
+        TestBusiness business = businesses.register();
+        TestBusiness other = businesses.register();
+
+        update(business, "https://shop.example:8443").andExpect(status().isOk());
+
+        mvc.perform(get("/api/v1/business").header("X-API-Key", business.apiKey()))
+                .andExpect(jsonPath("$.companyName").value("Renamed"))
+                .andExpect(jsonPath("$.messagePrefix").value("<"))
+                .andExpect(jsonPath("$.messageSuffix").value(">"))
+                .andExpect(jsonPath("$.allowedOrigins[0]").value("https://shop.example:8443"));
+        mvc.perform(get("/api/v1/business").header("X-API-Key", other.apiKey()))
+                .andExpect(jsonPath("$.companyName").value("Acme"));
+    }
+
+    @Test
+    void rejectsAnOriginWithAPath() throws Exception {
+        update(businesses.register(), "https://shop.example/path").andExpect(status().isBadRequest());
+    }
+
+    private ResultActions update(TestBusiness business, String origin) throws Exception {
+        return mvc.perform(put("/api/v1/business").header("X-API-Key", business.apiKey())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"companyName": "Renamed", "messagePrefix": "<", "messageSuffix": ">",
+                         "allowedOrigins": ["%s"]}
+                        """.formatted(origin)));
     }
 
     @Test

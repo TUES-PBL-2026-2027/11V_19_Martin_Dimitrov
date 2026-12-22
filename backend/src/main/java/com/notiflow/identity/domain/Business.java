@@ -28,6 +28,12 @@ public record Business(
                 apiKey.prefix(), apiKey.hash(), allowedOrigins, createdAt);
     }
 
+    public Business withProfile(String companyName, String messagePrefix, String messageSuffix,
+                                List<String> allowedOrigins) {
+        return new Business(id, loginEmail, passwordHash, companyName, messagePrefix, messageSuffix,
+                apiKeyPrefix, apiKeyHash, List.copyOf(allowedOrigins), createdAt);
+    }
+
     public static String normalizeEmail(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
     }

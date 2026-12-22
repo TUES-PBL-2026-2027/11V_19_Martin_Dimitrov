@@ -6,6 +6,7 @@ import com.notiflow.identity.domain.Business;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,6 +25,14 @@ public class BusinessAccount {
 
     public Business get(UUID businessId) {
         return businesses.findById(businessId).orElseThrow();
+    }
+
+    @Transactional
+    public Business updateProfile(UUID businessId, String companyName, String messagePrefix, String messageSuffix,
+                                  List<String> allowedOrigins) {
+        Business business = get(businessId).withProfile(companyName, messagePrefix, messageSuffix, allowedOrigins);
+        businesses.save(business);
+        return business;
     }
 
     @Transactional

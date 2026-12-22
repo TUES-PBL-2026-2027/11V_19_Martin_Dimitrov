@@ -6,6 +6,7 @@ import com.notiflow.identity.domain.Business;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,6 +28,18 @@ class BusinessAccountTest {
 
         assertThat(account.authenticate(apiKey.value())).contains(business.id());
         assertThat(account.authenticate("nf_other")).isEmpty();
+    }
+
+    @Test
+    void updatesOnlyTheProfile() {
+        when(businesses.findById(business.id())).thenReturn(Optional.of(business));
+
+        Business updated = account.updateProfile(business.id(), "New", "<", ">", List.of("https://new.com"));
+
+        assertThat(updated).isEqualTo(business.withProfile("New", "<", ">", List.of("https://new.com")));
+        assertThat(updated.apiKeyHash()).isEqualTo(apiKey.hash());
+        assertThat(updated.loginEmail()).isEqualTo(business.loginEmail());
+        verify(businesses).save(updated);
     }
 
     @Test
