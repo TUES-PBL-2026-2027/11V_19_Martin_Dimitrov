@@ -1,9 +1,12 @@
 package com.notiflow.templates.adapters;
 
 import com.jayway.jsonpath.JsonPath;
+import com.notiflow.shared.Channel;
+import com.notiflow.shared.InvalidRequestException;
 import com.notiflow.support.IntegrationTest;
 import com.notiflow.support.TestBusiness;
 import com.notiflow.support.TestBusinesses;
+import com.notiflow.templates.application.TemplateRenderer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +17,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.util.Map;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -33,6 +40,8 @@ class TemplateIntegrationTest {
     TestBusinesses businesses;
     @Autowired
     JdbcTemplate jdbc;
+    @Autowired
+    TemplateRenderer renderer;
 
     TestBusiness business;
 
@@ -93,6 +102,17 @@ class TemplateIntegrationTest {
         send(get(TEMPLATES + "/" + second)).andExpect(jsonPath("$.isDefault").value(true));
         assertThatThrownBy(() -> jdbc.update("UPDATE templates SET is_default = true WHERE business_id = ?",
                 business.id())).isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @Test
+    void rendersTheDefaultOrTheGivenTemplateOfTheBusiness() throws Exception {
+        UUID id = UUID.fromString(create("Welcome", true));
+
+        assertThat(renderer.render(business.id(), null, Channel.EMAIL, Map.of("name", "Ana")))
+                .isEqualTo(new TemplateRenderer.RenderedTemplate(id, "Hello", "Hi Ana"));
+        assertThat(renderer.render(business.id(), id, Channel.TELEGRAM, Map.of()).body()).isEqualTo("Hi");
+        assertThatThrownBy(() -> renderer.render(businesses.register().id(), id, Channel.TELEGRAM, Map.of()))
+                .isInstanceOf(InvalidRequestException.class);
     }
 
     @Test

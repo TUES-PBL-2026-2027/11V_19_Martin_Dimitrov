@@ -16,6 +16,8 @@ public interface TemplateRepository {
 
     Optional<Template> find(UUID businessId, UUID id);
 
+    Optional<Template> findDefault(UUID businessId);
+
     List<Template> findAll(UUID businessId);
 
     boolean isNameTaken(Template template);

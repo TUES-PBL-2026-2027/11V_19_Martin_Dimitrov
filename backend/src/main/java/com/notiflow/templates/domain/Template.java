@@ -18,6 +18,14 @@ public record Template(UUID id, UUID businessId, String name, boolean isDefault,
         contents = Map.copyOf(contents);
     }
 
+    public TemplateContent render(Channel channel, Map<String, String> variables) {
+        TemplateContent content = contents.get(channel);
+        if (content == null) {
+            throw new InvalidRequestException("Template '%s' has no content for %s".formatted(name, channel));
+        }
+        return content.render(variables);
+    }
+
     private static void validateSubject(Channel channel, TemplateContent content) {
         boolean hasSubject = content.subject() != null && !content.subject().isBlank();
         if (channel == Channel.EMAIL && !hasSubject) {

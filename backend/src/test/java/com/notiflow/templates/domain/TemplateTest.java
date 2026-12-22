@@ -40,6 +40,15 @@ class TemplateTest {
         assertThat(template(Map.of(Channel.IN_APP, new TemplateContent("Hello", "Hi"))).contents()).hasSize(1);
     }
 
+    @Test
+    void rendersOnlyChannelsWithContent() {
+        Template template = template(Map.of(Channel.IN_APP, new TemplateContent(null, "Hi {{name}}")));
+
+        assertThat(template.render(Channel.IN_APP, Map.of("name", "Ana")).body()).isEqualTo("Hi Ana");
+        assertThatThrownBy(() -> template.render(Channel.EMAIL, Map.of("name", "Ana")))
+                .isInstanceOf(InvalidRequestException.class);
+    }
+
     private static Template template(Map<Channel, TemplateContent> contents) {
         return new Template(UUID.randomUUID(), UUID.randomUUID(), "Welcome", false, contents, Instant.EPOCH);
     }

@@ -12,6 +12,8 @@ interface TemplateJpaRepository extends JpaRepository<TemplateEntity, UUID> {
 
     Optional<TemplateEntity> findByBusinessIdAndId(UUID businessId, UUID id);
 
+    Optional<TemplateEntity> findByBusinessIdAndIsDefaultTrue(UUID businessId);
+
     List<TemplateEntity> findByBusinessIdOrderByName(UUID businessId);
 
     boolean existsByBusinessIdAndNameAndIdNot(UUID businessId, String name, UUID id);

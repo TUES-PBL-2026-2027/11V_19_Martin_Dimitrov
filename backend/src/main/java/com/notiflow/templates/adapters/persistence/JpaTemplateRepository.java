@@ -38,6 +38,11 @@ class JpaTemplateRepository implements TemplateRepository {
     }
 
     @Override
+    public Optional<Template> findDefault(UUID businessId) {
+        return templates.findByBusinessIdAndIsDefaultTrue(businessId).map(TemplateEntity::toDomain);
+    }
+
+    @Override
     public List<Template> findAll(UUID businessId) {
         return templates.findByBusinessIdOrderByName(businessId).stream().map(TemplateEntity::toDomain).toList();
     }
