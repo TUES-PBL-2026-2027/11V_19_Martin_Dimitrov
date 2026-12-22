@@ -1,0 +1,27 @@
+package com.notiflow.identity.application;
+
+import com.notiflow.identity.application.port.BusinessRepository;
+import com.notiflow.identity.domain.ApiKey;
+import com.notiflow.identity.domain.Business;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class BusinessAccount {
+
+    private final BusinessRepository businesses;
+
+    BusinessAccount(BusinessRepository businesses) {
+        this.businesses = businesses;
+    }
+
+    public Optional<UUID> authenticate(String apiKey) {
+        return businesses.findByApiKeyHash(new ApiKey(apiKey).hash()).map(Business::id);
+    }
+
+    public Business get(UUID businessId) {
+        return businesses.findById(businessId).orElseThrow();
+    }
+}
