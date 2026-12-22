@@ -14,6 +14,12 @@ public interface NotificationHistory {
 
     Entry get(UUID businessId, UUID notificationId);
 
+    /** Counts notifications created from the first moment until before the second. */
+    List<StatusCount> count(UUID businessId, Instant from, Instant to);
+
+    record StatusCount(Channel channel, String status, long count) {
+    }
+
     record Entry(UUID id, UUID requestId, UUID templateId, Channel channel, String recipient, String subject,
                  String body, String status, Instant createdAt, Instant updatedAt) {
     }

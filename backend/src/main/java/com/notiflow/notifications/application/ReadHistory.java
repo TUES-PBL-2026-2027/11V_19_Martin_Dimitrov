@@ -7,6 +7,7 @@ import com.notiflow.shared.Channel;
 import com.notiflow.shared.InvalidRequestException;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -32,6 +33,11 @@ class ReadHistory implements NotificationHistory {
     @Override
     public Entry get(UUID businessId, UUID notificationId) {
         return toEntry(queries.get(businessId, notificationId));
+    }
+
+    @Override
+    public List<StatusCount> count(UUID businessId, Instant from, Instant to) {
+        return notifications.count(businessId, from, to);
     }
 
     private static NotificationStatus parse(String status) {

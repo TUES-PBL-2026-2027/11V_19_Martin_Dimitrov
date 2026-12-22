@@ -10,9 +10,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.json.JsonCompareMode;
 
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -20,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class TimelineIntegrationTest {
 
     static final String TIMELINE = "/api/v1/timeline";
+    static final String STATISTICS = "/api/v1/statistics";
 
     @Autowired
     TestApi api;
@@ -75,6 +78,26 @@ class TimelineIntegrationTest {
                 .andExpect(jsonPath("$.attempts[0].outcome").value("TEMPORARY_FAILURE"))
                 .andExpect(jsonPath("$.attempts[0].error").value("HTTP 500"))
                 .andExpect(jsonPath("$.attempts[1].outcome").value("SENT"));
+    }
+
+    @Test
+    void countsByChannelAndStatus() throws Exception {
+        api.sendOne(business, "IN_APP", "user-1");
+        api.sendOne(business, "IN_APP", "user-2");
+        api.sendOne(business, "EMAIL", "ana@example.com");
+
+        api.read(business, STATISTICS)
+                .andExpect(status().isOk())
+                .andExpect(content().json("""
+                        [{"channel": "EMAIL", "status": "PENDING", "count": 1},
+                         {"channel": "IN_APP", "status": "SENT", "count": 2}]
+                        """, JsonCompareMode.STRICT));
+        api.read(business, STATISTICS + "?from=2020-01-01T00:00:00Z&to=2020-02-01T00:00:00Z")
+                .andExpect(jsonPath("$.length()").value(0));
+        api.read(business, STATISTICS + "?from=2020-02-01T00:00:00Z&to=2020-01-01T00:00:00Z")
+                .andExpect(status().isBadRequest());
+        api.read(business, STATISTICS + "?from=yesterday").andExpect(status().isBadRequest());
+        api.read(businesses.register(), STATISTICS).andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test

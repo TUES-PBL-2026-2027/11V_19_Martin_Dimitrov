@@ -1,5 +1,6 @@
 package com.notiflow.notifications.adapters.persistence;
 
+import com.notiflow.notifications.application.NotificationHistory.StatusCount;
 import com.notiflow.notifications.application.port.NotificationRepository;
 import com.notiflow.notifications.domain.Notification;
 import com.notiflow.notifications.domain.NotificationStatus;
@@ -7,6 +8,7 @@ import com.notiflow.shared.Channel;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -47,5 +49,10 @@ class JpaNotificationRepository implements NotificationRepository {
         return notifications.search(businessId, channel, status, PageRequest.of(page, size)).stream()
                 .map(NotificationEntity::toDomain)
                 .toList();
+    }
+
+    @Override
+    public List<StatusCount> count(UUID businessId, Instant from, Instant to) {
+        return notifications.count(businessId, from, to);
     }
 }
