@@ -41,6 +41,18 @@ class InboxTest {
     }
 
     @Test
+    void aRecipientCanReadOnlyTheirOwnMessage() {
+        InboxMessage message = new InboxMessage(UUID.randomUUID(), UUID.randomUUID(), "user-1",
+                new Message(null, "Hi"), null, Instant.EPOCH);
+        when(messages.find(BUSINESS_ID, message.id())).thenReturn(Optional.of(message));
+
+        assertThatThrownBy(() -> inbox.markReadBy("user-2", BUSINESS_ID, message.id()))
+                .isInstanceOf(NotFoundException.class);
+        verify(messages, never()).save(any());
+        assertThat(inbox.markReadBy("user-1", BUSINESS_ID, message.id()).readAt()).isEqualTo(NOW);
+    }
+
+    @Test
     void failsForAnUnknownMessage() {
         assertThatThrownBy(() -> inbox.markRead(BUSINESS_ID, UUID.randomUUID()))
                 .isInstanceOf(NotFoundException.class);

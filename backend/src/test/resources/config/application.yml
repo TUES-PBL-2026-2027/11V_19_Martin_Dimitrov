@@ -8,5 +8,7 @@ notiflow:
     enabled: false
   telegram-url: http://localhost:1
   discord-url: http://localhost:1
+  widget-token:
+    secret: ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8=
   mail-from: notiflow@example.com
   encryption-key: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=

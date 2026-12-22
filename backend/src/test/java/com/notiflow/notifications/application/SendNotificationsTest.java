@@ -64,7 +64,7 @@ class SendNotificationsTest {
     void acceptEverything() {
         when(requests.insertIfAbsent(any())).thenReturn(true);
         when(enabledChannels.isEnabled(eq(BUSINESS_ID), any())).thenReturn(true);
-        when(profiles.profile(BUSINESS_ID)).thenReturn(new BusinessProfiles.Profile("[Acme] ", " Bye"));
+        when(profiles.profile(BUSINESS_ID)).thenReturn(new BusinessProfiles.Profile("[Acme] ", " Bye", List.of()));
     }
 
     @Test

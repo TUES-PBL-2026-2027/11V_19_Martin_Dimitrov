@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -28,10 +29,19 @@ public class Inbox {
 
     @Transactional
     public InboxMessage markRead(UUID businessId, UUID messageId) {
-        InboxMessage message = messages.find(businessId, messageId)
-                .orElseThrow(() -> new NotFoundException("Message not found"))
+        return markRead(messages.find(businessId, messageId));
+    }
+
+    @Transactional
+    public InboxMessage markReadBy(String recipient, UUID businessId, UUID messageId) {
+        return markRead(messages.find(businessId, messageId)
+                .filter(message -> message.recipient().equals(recipient)));
+    }
+
+    private InboxMessage markRead(Optional<InboxMessage> message) {
+        InboxMessage read = message.orElseThrow(() -> new NotFoundException("Message not found"))
                 .markRead(clock.instant());
-        messages.save(message);
-        return message;
+        messages.save(read);
+        return read;
     }
 }
