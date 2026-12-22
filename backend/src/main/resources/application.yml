@@ -40,6 +40,7 @@ notiflow:
   invite-code: ${NOTIFLOW_INVITE_CODE}
   encryption-key: ${NOTIFLOW_ENCRYPTION_KEY}
   mail-from: ${MAIL_FROM}
+  send-requests-per-minute: ${SEND_REQUESTS_PER_MINUTE:60}
   telegram-url: https://api.telegram.org
   discord-url: https://discord.com
   delivery:
