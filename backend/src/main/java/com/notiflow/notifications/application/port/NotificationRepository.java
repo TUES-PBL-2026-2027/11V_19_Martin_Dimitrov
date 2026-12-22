@@ -10,6 +10,8 @@ public interface NotificationRepository {
 
     void save(Notification notification);
 
+    Notification get(UUID id);
+
     Optional<Notification> find(UUID businessId, UUID id);
 
     List<Notification> findByRequest(UUID requestId);
