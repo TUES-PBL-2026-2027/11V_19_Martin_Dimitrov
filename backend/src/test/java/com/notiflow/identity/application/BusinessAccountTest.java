@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class BusinessAccountTest {
@@ -26,5 +27,15 @@ class BusinessAccountTest {
 
         assertThat(account.authenticate(apiKey.value())).contains(business.id());
         assertThat(account.authenticate("nf_other")).isEmpty();
+    }
+
+    @Test
+    void rotationReplacesTheKey() {
+        when(businesses.findById(business.id())).thenReturn(Optional.of(business));
+
+        String newKey = account.rotateApiKey(business.id());
+
+        assertThat(newKey).isNotEqualTo(apiKey.value());
+        verify(businesses).save(business.withApiKey(new ApiKey(newKey)));
     }
 }

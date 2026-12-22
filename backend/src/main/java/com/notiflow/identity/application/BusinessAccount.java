@@ -4,6 +4,7 @@ import com.notiflow.identity.application.port.BusinessRepository;
 import com.notiflow.identity.domain.ApiKey;
 import com.notiflow.identity.domain.Business;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -23,5 +24,12 @@ public class BusinessAccount {
 
     public Business get(UUID businessId) {
         return businesses.findById(businessId).orElseThrow();
+    }
+
+    @Transactional
+    public String rotateApiKey(UUID businessId) {
+        ApiKey apiKey = ApiKey.generate();
+        businesses.save(get(businessId).withApiKey(apiKey));
+        return apiKey.value();
     }
 }

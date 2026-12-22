@@ -23,6 +23,11 @@ public record Business(
                 messagePrefix, messageSuffix, apiKey.prefix(), apiKey.hash(), List.of(), now);
     }
 
+    public Business withApiKey(ApiKey apiKey) {
+        return new Business(id, loginEmail, passwordHash, companyName, messagePrefix, messageSuffix,
+                apiKey.prefix(), apiKey.hash(), allowedOrigins, createdAt);
+    }
+
     public static String normalizeEmail(String email) {
         return email.strip().toLowerCase(Locale.ROOT);
     }

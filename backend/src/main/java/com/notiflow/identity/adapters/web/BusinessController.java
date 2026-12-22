@@ -4,6 +4,7 @@ import com.notiflow.identity.application.BusinessAccount;
 import com.notiflow.identity.domain.Business;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -24,6 +25,14 @@ class BusinessController {
     @GetMapping
     BusinessResponse get(@AuthenticationPrincipal UUID businessId) {
         return BusinessResponse.from(account.get(businessId));
+    }
+
+    @PostMapping("/api-key/rotate")
+    ApiKeyResponse rotateApiKey(@AuthenticationPrincipal UUID businessId) {
+        return new ApiKeyResponse(account.rotateApiKey(businessId));
+    }
+
+    record ApiKeyResponse(String apiKey) {
     }
 
     record BusinessResponse(UUID id, String loginEmail, String companyName, String messagePrefix, String messageSuffix,
