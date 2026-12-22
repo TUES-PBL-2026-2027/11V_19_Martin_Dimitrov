@@ -27,6 +27,15 @@ spring:
         timeout: 10000
         writetimeout: 10000
 
+server:
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: strict
+        secure: ${SESSION_COOKIE_SECURE:true}
+
 management:
   endpoints:
     web:

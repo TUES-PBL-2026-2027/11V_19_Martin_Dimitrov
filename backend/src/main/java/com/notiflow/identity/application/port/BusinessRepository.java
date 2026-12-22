@@ -11,5 +11,7 @@ public interface BusinessRepository {
 
     Optional<Business> findById(UUID id);
 
+    Optional<Business> findByLoginEmail(String loginEmail);
+
     Optional<Business> findByApiKeyHash(String apiKeyHash);
 }

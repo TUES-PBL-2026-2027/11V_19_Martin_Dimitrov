@@ -33,6 +33,11 @@ class JpaBusinessRepository implements BusinessRepository {
     }
 
     @Override
+    public Optional<Business> findByLoginEmail(String loginEmail) {
+        return businesses.findByLoginEmail(loginEmail).map(BusinessEntity::toDomain);
+    }
+
+    @Override
     public Optional<Business> findByApiKeyHash(String apiKeyHash) {
         return businesses.findByApiKeyHash(apiKeyHash).map(BusinessEntity::toDomain);
     }
