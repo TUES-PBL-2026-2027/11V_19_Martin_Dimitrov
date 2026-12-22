@@ -17,6 +17,18 @@ services:
       timeout: 3s
       retries: 10
 
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    networks:
+      - notiflow
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   backend:
     build: ./backend
     environment:
@@ -25,10 +37,18 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
       NOTIFLOW_INVITE_CODE: ${NOTIFLOW_INVITE_CODE:?}
       NOTIFLOW_ENCRYPTION_KEY: ${NOTIFLOW_ENCRYPTION_KEY:?}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_TLS: ${MAIL_TLS:-false}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-notiflow@example.com}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     depends_on:
       postgres:
+        condition: service_healthy
+      mailpit:
         condition: service_healthy
     networks:
       - notiflow
