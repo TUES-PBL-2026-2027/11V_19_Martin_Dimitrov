@@ -10,10 +10,12 @@ import com.notiflow.notifications.domain.Message;
 import com.notiflow.notifications.domain.Notification;
 import com.notiflow.notifications.domain.NotificationRequest;
 import com.notiflow.notifications.domain.Target;
+import com.notiflow.notifications.domain.event.NotificationQueued;
 import com.notiflow.shared.Channel;
 import com.notiflow.shared.ConflictException;
 import com.notiflow.shared.InvalidRequestException;
 import com.notiflow.templates.application.TemplateRenderer;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,17 +36,19 @@ public class SendNotifications {
     private final BusinessProfiles profiles;
     private final EnabledChannels enabledChannels;
     private final TemplateRenderer templates;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     SendNotifications(NotificationRequestRepository requests, NotificationRepository notifications,
                       InboxRepository inbox, BusinessProfiles profiles, EnabledChannels enabledChannels,
-                      TemplateRenderer templates, Clock clock) {
+                      TemplateRenderer templates, ApplicationEventPublisher events, Clock clock) {
         this.requests = requests;
         this.notifications = notifications;
         this.inbox = inbox;
         this.profiles = profiles;
         this.enabledChannels = enabledChannels;
         this.templates = templates;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -110,6 +114,7 @@ public class SendNotifications {
 
     private Notification queue(Notification notification) {
         notifications.save(notification);
+        events.publishEvent(new NotificationQueued(notification.id(), notification.createdAt()));
         return notification;
     }
 

@@ -11,6 +11,7 @@ import com.notiflow.notifications.domain.Notification;
 import com.notiflow.notifications.domain.NotificationRequest;
 import com.notiflow.notifications.domain.NotificationStatus;
 import com.notiflow.notifications.domain.Target;
+import com.notiflow.notifications.domain.event.NotificationQueued;
 import com.notiflow.shared.Channel;
 import com.notiflow.shared.ConflictException;
 import com.notiflow.shared.InvalidRequestException;
@@ -18,6 +19,7 @@ import com.notiflow.templates.application.TemplateRenderer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -36,6 +38,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 class SendNotificationsTest {
@@ -53,8 +56,9 @@ class SendNotificationsTest {
     final BusinessProfiles profiles = mock();
     final EnabledChannels enabledChannels = mock();
     final TemplateRenderer templates = mock();
+    final ApplicationEventPublisher events = mock();
     final SendNotifications sendNotifications = new SendNotifications(requests, notifications, inbox, profiles,
-            enabledChannels, templates, Clock.fixed(NOW, ZoneOffset.UTC));
+            enabledChannels, templates, events, Clock.fixed(NOW, ZoneOffset.UTC));
 
     @BeforeEach
     void acceptEverything() {
@@ -84,6 +88,15 @@ class SendNotificationsTest {
         verify(inbox).save(saved.capture());
         assertThat(saved.getValue().recipient()).isEqualTo("user-1");
         assertThat(saved.getValue().readAt()).isNull();
+    }
+
+    @Test
+    void queuesOnlyExternalNotifications() {
+        sendNotifications.send(BUSINESS_ID, "key", message(INBOX, EMAIL));
+
+        Notification email = saved(2).get(1);
+        verify(events).publishEvent(new NotificationQueued(email.id(), NOW));
+        verifyNoMoreInteractions(events);
     }
 
     @Test
