@@ -25,6 +25,11 @@ class JpaNotificationRepository implements NotificationRepository {
     }
 
     @Override
+    public Notification get(UUID id) {
+        return notifications.findById(id).orElseThrow().toDomain();
+    }
+
+    @Override
     public Optional<Notification> find(UUID businessId, UUID id) {
         return notifications.findByRequestBusinessIdAndId(businessId, id).map(NotificationEntity::toDomain);
     }

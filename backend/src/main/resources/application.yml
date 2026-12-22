@@ -19,3 +19,6 @@ management:
 notiflow:
   invite-code: ${NOTIFLOW_INVITE_CODE}
   encryption-key: ${NOTIFLOW_ENCRYPTION_KEY}
+  delivery:
+    lease: 2m
+    retry-delays: 30s, 2m, 10m, 1h
