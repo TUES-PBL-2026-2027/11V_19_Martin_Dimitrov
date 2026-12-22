@@ -3,10 +3,10 @@ package com.notiflow.identity.adapters;
 import com.notiflow.identity.application.port.BusinessRepository;
 import com.notiflow.identity.domain.ApiKey;
 import com.notiflow.identity.domain.Business;
+import com.notiflow.shared.ConflictException;
 import com.notiflow.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.Instant;
 import java.util.List;
@@ -29,8 +29,6 @@ class BusinessRepositoryIntegrationTest {
 
         assertThat(businesses.findById(business.id())).contains(business);
         assertThat(businesses.findByApiKeyHash(business.apiKeyHash())).contains(business);
-        assertThat(businesses.existsByLoginEmail(business.loginEmail())).isTrue();
-        assertThat(businesses.existsByLoginEmail("missing@acme.com")).isFalse();
     }
 
     @Test
@@ -39,7 +37,7 @@ class BusinessRepositoryIntegrationTest {
         businesses.save(business(email));
 
         assertThatThrownBy(() -> businesses.save(business(email)))
-                .isInstanceOf(DataIntegrityViolationException.class);
+                .isInstanceOf(ConflictException.class);
     }
 
     private static Business business(String email) {

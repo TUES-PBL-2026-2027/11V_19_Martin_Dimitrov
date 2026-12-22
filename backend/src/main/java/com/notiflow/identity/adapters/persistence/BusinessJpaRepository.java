@@ -8,6 +8,4 @@ import java.util.UUID;
 interface BusinessJpaRepository extends JpaRepository<BusinessEntity, UUID> {
 
     Optional<BusinessEntity> findByApiKeyHash(String apiKeyHash);
-
-    boolean existsByLoginEmail(String loginEmail);
 }

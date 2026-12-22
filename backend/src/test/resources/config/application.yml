@@ -1,3 +1,6 @@
 spring:
   datasource:
     password: unused
+
+notiflow:
+  invite-code: test-invite
