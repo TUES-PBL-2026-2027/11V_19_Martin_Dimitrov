@@ -33,7 +33,7 @@ public class TestHttpServer implements AutoCloseable {
             requests.add(new Request(exchange.getRequestURI().toString(), body));
             sleep();
             byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
-            exchange.sendResponseHeaders(status, bytes.length);
+            exchange.sendResponseHeaders(status, bytes.length == 0 ? -1 : bytes.length);
             exchange.getResponseBody().write(bytes);
             exchange.close();
         });
