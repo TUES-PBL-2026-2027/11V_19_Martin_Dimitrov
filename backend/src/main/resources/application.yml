@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: notiflow
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/notiflow}
+    username: ${DATABASE_USERNAME:notiflow}
+    password: ${DATABASE_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+notiflow:
+  invite-code: ${NOTIFLOW_INVITE_CODE}

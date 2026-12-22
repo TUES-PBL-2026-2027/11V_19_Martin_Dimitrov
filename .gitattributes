@@ -1,4 +1,5 @@
 * text=auto
 mvnw text eol=lf
+maven-wrapper.properties text eol=lf
 *.cmd text eol=crlf
 *.png binary
