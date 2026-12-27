@@ -1,0 +1,83 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: notiflow
+spec:
+  type: LoadBalancer
+  selector:
+    app: backend
+  ports:
+    - port: 8090
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: notiflow
+spec:
+  # Sessions and rate limits are kept in memory, so only one replica is possible.
+  replicas: 1
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # Longer than preStop and the 30 seconds Spring waits for open requests
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100
+      containers:
+        - name: backend
+          # The pipeline replaces COMMIT_SHA
+          image: ghcr.io/tues-pbl-2026-2027/notiflow-backend:COMMIT_SHA
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: notiflow-config
+            - secretRef:
+                name: notiflow-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 3
+          lifecycle:
+            preStop:
+              # The Service stops sending requests to the old pod before it shuts down
+              sleep:
+                seconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
