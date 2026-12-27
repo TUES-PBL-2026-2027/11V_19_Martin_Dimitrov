@@ -2,6 +2,7 @@ package com.notiflow.identity.application;
 
 import com.notiflow.identity.application.port.ChannelConfigRepository;
 import com.notiflow.identity.domain.ChannelConfig;
+import com.notiflow.identity.domain.GmailAccount;
 import com.notiflow.shared.Channel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,16 +28,26 @@ public class ChannelSettings implements EnabledChannels, ChannelCredentials {
         return Stream.of(Channel.values()).map(channel -> get(businessId, channel)).toList();
     }
 
-    /** A null credential keeps the stored one. */
+    /** A null credential or Gmail account keeps the stored one. */
     @Transactional
-    public ChannelConfig update(UUID businessId, Channel channel, boolean enabled, String credential) {
+    public ChannelConfig update(UUID businessId, Channel channel, boolean enabled, String credential,
+                                GmailAccount gmailAccount) {
         ChannelConfig config = get(businessId, channel);
         if (credential != null) {
             config = config.withCredential(credential);
         }
+        if (gmailAccount != null) {
+            config = config.withGmailAccount(gmailAccount);
+        }
         config = config.withEnabled(enabled);
         configs.save(config);
         return config;
+    }
+
+    /** Emails are sent from the platform account again. */
+    @Transactional
+    public void removeGmailAccount(UUID businessId) {
+        configs.save(get(businessId, Channel.EMAIL).withoutCredential());
     }
 
     @Override
