@@ -1,7 +1,9 @@
 package com.notiflow.support;
 
+import com.notiflow.delivery.adapters.channels.GmailServer;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.springframework.web.client.RestClient;
@@ -19,6 +21,8 @@ public class Mailpit {
     GenericContainer<?> mailpitContainer() {
         return new GenericContainer<>("axllent/mailpit:v1.35.1")
                 .withEnv("MP_ENABLE_CHAOS", "true")
+                .withEnv("MP_SMTP_AUTH_ACCEPT_ANY", "true")
+                .withEnv("MP_SMTP_AUTH_ALLOW_INSECURE", "true")
                 .withExposedPorts(SMTP_PORT, HTTP_PORT)
                 .waitingFor(Wait.forHttp("/readyz").forPort(HTTP_PORT));
     }
@@ -30,6 +34,13 @@ public class Mailpit {
             properties.add("MAIL_PORT", () -> mailpitContainer.getMappedPort(SMTP_PORT));
             properties.add("MAIL_TLS", () -> false);
         };
+    }
+
+    /** No test can reach the real Gmail. */
+    @Bean
+    @Primary
+    GmailServer testGmailServer(GenericContainer<?> mailpitContainer) {
+        return new GmailServer(mailpitContainer.getHost(), mailpitContainer.getMappedPort(SMTP_PORT), false);
     }
 
     @Bean
@@ -48,6 +59,10 @@ public class Mailpit {
 
         public void rejectRecipients(int smtpCode) {
             setChaos("{\"Recipient\": {\"ErrorCode\": %d, \"Probability\": 100}}".formatted(smtpCode));
+        }
+
+        public void rejectLogins(int smtpCode) {
+            setChaos("{\"Authentication\": {\"ErrorCode\": %d, \"Probability\": 100}}".formatted(smtpCode));
         }
 
         public void acceptEverything() {

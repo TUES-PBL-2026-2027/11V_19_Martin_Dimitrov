@@ -9,11 +9,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
 @Service
-public class ChannelSettings implements EnabledChannels, ChannelCredentials {
+public class ChannelSettings implements EnabledChannels, ChannelCredentials, GmailAccounts {
 
     private final ChannelConfigRepository configs;
     private final Clock clock;
@@ -58,6 +59,12 @@ public class ChannelSettings implements EnabledChannels, ChannelCredentials {
     @Override
     public String credential(UUID businessId, Channel channel) {
         return get(businessId, channel).credential();
+    }
+
+    @Override
+    public Optional<Account> gmailAccount(UUID businessId) {
+        return get(businessId, Channel.EMAIL).gmailAccount()
+                .map(account -> new Account(account.address(), account.appPassword()));
     }
 
     private ChannelConfig get(UUID businessId, Channel channel) {

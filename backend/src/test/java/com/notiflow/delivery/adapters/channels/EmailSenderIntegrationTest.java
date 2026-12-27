@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -25,6 +26,8 @@ class EmailSenderIntegrationTest {
 
     @Autowired
     EmailSender sender;
+    @Autowired
+    GmailServer gmailServer;
     @Autowired
     Mailpit.Client mailpit;
 
@@ -65,7 +68,8 @@ class EmailSenderIntegrationTest {
         unreachable.setPort(1);
 
         DeliveryException e = catchThrowableOfType(DeliveryException.class,
-                () -> new EmailSender(unreachable, "notiflow@example.com").send(email("Hello", "Hi")));
+                () -> new EmailSender(unreachable, "notiflow@example.com", businessId -> Optional.empty(), gmailServer)
+                        .send(email("Hello", "Hi")));
 
         assertThat(e.result().outcome()).isEqualTo(Outcome.TEMPORARY_FAILURE);
         assertThat(e).hasMessage("The email server is not available");
