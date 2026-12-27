@@ -26,6 +26,7 @@ class SessionDocs {
     OpenApiCustomizer sessionEndpoints() {
         return api -> api.path(SecurityConfig.SESSION_PATH, new PathItem()
                 .post(OpenApiConfig.addErrors(operation("Log in to the dashboard and get a session cookie")
+                        .description("Needs the X-XSRF-TOKEN header. Too many failed attempts are answered with 429.")
                         .requestBody(loginForm()), 401, 403, 429))
                 .delete(OpenApiConfig.addErrors(operation("Log out of the dashboard"), 403)));
     }

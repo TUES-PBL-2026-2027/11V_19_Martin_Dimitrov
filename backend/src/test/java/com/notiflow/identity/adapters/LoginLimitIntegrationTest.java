@@ -25,18 +25,16 @@ class LoginLimitIntegrationTest {
     TestBusinesses businesses;
 
     @Test
-    void limitsAttemptsPerEmailFromAnyIp() throws Exception {
+    void limitsFailedAttemptsPerEmailFromAnyIp() throws Exception {
         TestBusiness business = businesses.register();
-        for (int i = 0; i < 5; i++) {
-            newClient().login(business.email(), "wrong").andExpect(status().isUnauthorized());
-        }
+        failLogins(5, business.email());
 
         assertLimited(newClient().login(business.email().toUpperCase(), TestBusiness.PASSWORD));
         newClient().login(businesses.register().email(), TestBusiness.PASSWORD).andExpect(status().isNoContent());
     }
 
     @Test
-    void limitsAttemptsPerIpForAnyEmail() throws Exception {
+    void limitsFailedAttemptsPerIpForAnyEmail() throws Exception {
         TestBusiness business = businesses.register();
         String ip = "192.0.2.1";
         for (int i = 0; i < 20; i++) {
@@ -47,6 +45,37 @@ class LoginLimitIntegrationTest {
             assertLimited(newClient().withIp(ip).login(business.email(), TestBusiness.PASSWORD));
         }
         newClient().login(business.email(), TestBusiness.PASSWORD).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void aSuccessfulLoginResetsTheCounterOfItsEmail() throws Exception {
+        TestBusiness business = businesses.register();
+        failLogins(4, business.email());
+        newClient().login(business.email(), TestBusiness.PASSWORD).andExpect(status().isNoContent());
+
+        failLogins(5, business.email());
+        assertLimited(newClient().login(business.email(), TestBusiness.PASSWORD));
+    }
+
+    @Test
+    void successfulLoginsAreNotCountedButDoNotResetTheIp() throws Exception {
+        TestBusiness business = businesses.register();
+        String ip = "192.0.2.2";
+        for (int i = 0; i < 19; i++) {
+            newClient().withIp(ip).login(UUID.randomUUID() + "@acme.com", "wrong").andExpect(status().isUnauthorized());
+        }
+        for (int i = 0; i < 6; i++) {
+            newClient().withIp(ip).login(business.email(), TestBusiness.PASSWORD).andExpect(status().isNoContent());
+        }
+
+        newClient().withIp(ip).login(business.email(), "wrong").andExpect(status().isUnauthorized());
+        assertLimited(newClient().withIp(ip).login(business.email(), TestBusiness.PASSWORD));
+    }
+
+    private void failLogins(int count, String email) throws Exception {
+        for (int i = 0; i < count; i++) {
+            newClient().login(email, "wrong").andExpect(status().isUnauthorized());
+        }
     }
 
     private DashboardClient newClient() {

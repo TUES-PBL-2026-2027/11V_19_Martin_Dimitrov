@@ -8,11 +8,13 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/** Every attempt counts at first, so parallel guesses cannot pass the limit. A successful login is not counted. */
 class LoginRateLimitFilter extends OncePerRequestFilter {
 
     private final RequestMatcher login;
@@ -35,21 +37,25 @@ class LoginRateLimitFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        String ip = request.getRemoteAddr();
+        String email = email(request);
         try {
-            checkLimits(request);
+            // The IP goes first, so a blocked client cannot use up the attempts of other people's emails.
+            perIp.check(ip);
+            perEmail.check(email);
         } catch (RateLimitExceededException e) {
             errors.tooManyRequests(request, response, e);
             return;
         }
         chain.doFilter(request, response);
+        if (response.getStatus() == HttpStatus.NO_CONTENT.value()) {
+            perIp.giveBack(ip);
+            perEmail.reset(email);
+        }
     }
 
-    // The IP goes first, so a blocked client cannot use up the attempts of other people's emails.
-    private void checkLimits(HttpServletRequest request) {
-        perIp.check(request.getRemoteAddr());
+    private static String email(HttpServletRequest request) {
         String email = request.getParameter(SecurityConfig.EMAIL_PARAMETER);
-        if (email != null) {
-            perEmail.check(Business.normalizeEmail(email));
-        }
+        return email == null ? "" : Business.normalizeEmail(email);
     }
 }

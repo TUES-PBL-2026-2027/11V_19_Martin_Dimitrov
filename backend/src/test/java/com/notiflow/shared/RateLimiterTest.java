@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 class RateLimiterTest {
@@ -19,5 +20,21 @@ class RateLimiterTest {
 
         assertThat(e.retryAfter()).isPositive().isLessThanOrEqualTo(Duration.ofSeconds(30));
         limiter.check("b");
+    }
+
+    @Test
+    void givesBackOneCheckOrAll() {
+        RateLimiter limiter = new RateLimiter(2, Duration.ofDays(1));
+        limiter.check("a");
+        limiter.check("a");
+
+        limiter.giveBack("a");
+        limiter.check("a");
+        assertThatThrownBy(() -> limiter.check("a")).isInstanceOf(RateLimitExceededException.class);
+
+        limiter.reset("a");
+        limiter.check("a");
+        limiter.check("a");
+        assertThatThrownBy(() -> limiter.check("a")).isInstanceOf(RateLimitExceededException.class);
     }
 }
