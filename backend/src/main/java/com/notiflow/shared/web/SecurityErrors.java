@@ -1,5 +1,6 @@
 package com.notiflow.shared.web;
 
+import com.notiflow.shared.RateLimitExceededException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -27,6 +28,10 @@ public class SecurityErrors implements AuthenticationEntryPoint, AccessDeniedHan
 
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException e) {
+        resolver.resolveException(request, response, null, e);
+    }
+
+    public void tooManyRequests(HttpServletRequest request, HttpServletResponse response, RateLimitExceededException e) {
         resolver.resolveException(request, response, null, e);
     }
 }

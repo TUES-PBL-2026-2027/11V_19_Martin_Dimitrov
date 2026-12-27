@@ -52,6 +52,10 @@ notiflow:
     secret: ${NOTIFLOW_WIDGET_SECRET}
     lifetime: 15m
   mail-from: ${MAIL_FROM}
+  login-attempts:
+    per-email: 5
+    per-ip: 20
+    period: 15m
   send-requests-per-minute: ${SEND_REQUESTS_PER_MINUTE:60}
   telegram-url: https://api.telegram.org
   discord-url: https://discord.com
