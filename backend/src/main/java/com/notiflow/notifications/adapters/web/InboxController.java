@@ -1,6 +1,9 @@
 package com.notiflow.notifications.adapters.web;
 
 import com.notiflow.notifications.application.Inbox;
+import com.notiflow.shared.web.ErrorResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@Tag(name = "Inbox")
 @RequestMapping("/api/v1/inbox")
 class InboxController {
 
@@ -24,6 +28,8 @@ class InboxController {
         this.inbox = inbox;
     }
 
+    @Operation(summary = "List the in-app messages of a recipient, newest first")
+    @ErrorResponses({400, 401})
     @GetMapping
     List<InboxMessageResponse> list(@AuthenticationPrincipal UUID businessId, @RequestParam String recipient,
                                     @RequestParam(defaultValue = "0") @Min(0) @Max(100_000) int page,
@@ -31,6 +37,8 @@ class InboxController {
         return inbox.list(businessId, recipient, page, size).stream().map(InboxMessageResponse::from).toList();
     }
 
+    @Operation(summary = "Mark an in-app message as read")
+    @ErrorResponses({400, 401, 403, 404})
     @PostMapping("/{id}/read")
     InboxMessageResponse markRead(@AuthenticationPrincipal UUID businessId, @PathVariable UUID id) {
         return InboxMessageResponse.from(inbox.markRead(businessId, id));

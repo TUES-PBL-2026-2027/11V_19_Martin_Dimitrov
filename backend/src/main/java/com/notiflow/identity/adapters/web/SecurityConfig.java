@@ -24,8 +24,8 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 class SecurityConfig {
 
     static final String EMAIL_PARAMETER = "email";
+    static final String SESSION_PATH = "/api/v1/session";
 
-    private static final String SESSION_PATH = "/api/v1/session";
     private static final RequestMatcher REGISTRATION =
             PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/businesses");
     private static final RequestMatcher LOGIN =
@@ -59,6 +59,8 @@ class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
                         .requestMatchers(REGISTRATION).permitAll()
                         .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers("/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui.html", "/swagger-ui/**")
+                        .permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new LoginRateLimitFilter(LOGIN, loginLimits, errors),
                         UsernamePasswordAuthenticationFilter.class)

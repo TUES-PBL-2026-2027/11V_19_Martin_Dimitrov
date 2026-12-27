@@ -36,6 +36,12 @@ server:
         same-site: strict
         secure: ${SESSION_COOKIE_SECURE:true}
 
+springdoc:
+  override-with-generic-response: false
+  swagger-ui:
+    csrf:
+      enabled: true
+
 management:
   endpoints:
     web:

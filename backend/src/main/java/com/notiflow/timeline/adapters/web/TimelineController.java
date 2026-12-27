@@ -2,7 +2,10 @@ package com.notiflow.timeline.adapters.web;
 
 import com.notiflow.notifications.application.NotificationHistory;
 import com.notiflow.shared.Channel;
+import com.notiflow.shared.web.ErrorResponses;
 import com.notiflow.timeline.application.Timeline;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,6 +19,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@Tag(name = "Timeline")
 @RequestMapping("/api/v1/timeline")
 class TimelineController {
 
@@ -25,6 +29,8 @@ class TimelineController {
         this.timeline = timeline;
     }
 
+    @Operation(summary = "List sent notifications, newest first")
+    @ErrorResponses({400, 401})
     @GetMapping
     List<NotificationHistory.Entry> list(@AuthenticationPrincipal UUID businessId,
                                          @RequestParam(required = false) Channel channel,
@@ -34,6 +40,8 @@ class TimelineController {
         return timeline.list(businessId, channel, status, page, size);
     }
 
+    @Operation(summary = "Show a notification with its delivery attempts")
+    @ErrorResponses({400, 401, 404})
     @GetMapping("/{notificationId}")
     Timeline.Details details(@AuthenticationPrincipal UUID businessId, @PathVariable UUID notificationId) {
         return timeline.details(businessId, notificationId);

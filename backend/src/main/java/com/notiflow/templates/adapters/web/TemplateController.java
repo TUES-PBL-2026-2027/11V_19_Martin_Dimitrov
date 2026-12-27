@@ -1,9 +1,13 @@
 package com.notiflow.templates.adapters.web;
 
 import com.notiflow.shared.Channel;
+import com.notiflow.shared.web.ErrorResponses;
 import com.notiflow.templates.application.TemplateService;
 import com.notiflow.templates.domain.Template;
 import com.notiflow.templates.domain.TemplateContent;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -28,6 +32,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @RestController
+@Tag(name = "Templates")
 @RequestMapping("/api/v1/templates")
 class TemplateController {
 
@@ -37,34 +42,54 @@ class TemplateController {
         this.templates = templates;
     }
 
+    @Operation(summary = "Create a template",
+            description = "Write variables as {{name}}. Only EMAIL content has a subject, and it needs one.")
+    @ErrorResponses({400, 401, 403, 409})
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     TemplateResponse create(@AuthenticationPrincipal UUID businessId, @Valid @RequestBody TemplateRequest request) {
         return TemplateResponse.from(templates.create(businessId, request.toDraft()));
     }
 
+    @Operation(summary = "List the templates")
+    @ErrorResponses(401)
     @GetMapping
     List<TemplateResponse> list(@AuthenticationPrincipal UUID businessId) {
         return templates.list(businessId).stream().map(TemplateResponse::from).toList();
     }
 
+    @Operation(summary = "Show a template")
+    @ErrorResponses({400, 401, 404})
     @GetMapping("/{id}")
     TemplateResponse get(@AuthenticationPrincipal UUID businessId, @PathVariable UUID id) {
         return TemplateResponse.from(templates.get(businessId, id));
     }
 
+    @Operation(summary = "Replace a template")
+    @ErrorResponses({400, 401, 403, 404, 409})
     @PutMapping("/{id}")
     TemplateResponse update(@AuthenticationPrincipal UUID businessId, @PathVariable UUID id,
                             @Valid @RequestBody TemplateRequest request) {
         return TemplateResponse.from(templates.update(businessId, id, request.toDraft()));
     }
 
+    @Operation(summary = "Delete a template")
+    @ErrorResponses({400, 401, 403, 404})
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void delete(@AuthenticationPrincipal UUID businessId, @PathVariable UUID id) {
         templates.delete(businessId, id);
     }
 
+    @Schema(example = """
+            {
+              "name": "Order shipped",
+              "isDefault": false,
+              "contents": {
+                "EMAIL": {"subject": "Order {{number}}", "body": "Hello {{name}}, your order was shipped."},
+                "TELEGRAM": {"body": "Order {{number}} was shipped."}
+              }
+            }""")
     record TemplateRequest(
             @NotBlank @Size(max = 100) String name,
             boolean isDefault,
