@@ -1,6 +1,12 @@
 package com.notiflow.timeline.adapters.web;
 
 import com.notiflow.notifications.domain.event.NotificationStatusChanged;
+import com.notiflow.shared.web.ErrorResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.MediaType;
@@ -21,6 +27,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @RestController
+@Tag(name = "Timeline")
 class StatusStream {
 
     // Browsers reconnect on their own, and every new connection checks the session again.
@@ -30,6 +37,10 @@ class StatusStream {
     // One thread keeps the order of events, and a slow browser cannot block a delivery worker.
     private final ExecutorService sender = Executors.newSingleThreadExecutor(Thread.ofVirtual().factory());
 
+    @Operation(summary = "Stream status changes as server-sent events named status")
+    @ErrorResponses(401)
+    @ApiResponse(responseCode = "200", content = @Content(mediaType = MediaType.TEXT_EVENT_STREAM_VALUE,
+            schema = @Schema(implementation = NotificationStatusChanged.class)))
     @GetMapping(path = "/api/v1/timeline/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     SseEmitter connect(@AuthenticationPrincipal UUID businessId) throws IOException {
         SseEmitter connection = new SseEmitter(MAX_CONNECTION_TIME.toMillis());

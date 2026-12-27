@@ -8,6 +8,8 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -17,9 +19,15 @@ public class DashboardClient {
     private final MockMvc mvc;
     private MockHttpSession session = new MockHttpSession();
     private Cookie csrf;
+    private String ip = "10.%d.%d.%d".formatted(randomByte(), randomByte(), randomByte());
 
     public DashboardClient(MockMvc mvc) {
         this.mvc = mvc;
+    }
+
+    public DashboardClient withIp(String newIp) {
+        ip = newIp;
+        return this;
     }
 
     public ResultActions login(String email, String password) throws Exception {
@@ -32,9 +40,14 @@ public class DashboardClient {
     }
 
     public ResultActions send(MockHttpServletRequestBuilder request) throws Exception {
-        ResultActions result = mvc.perform(csrf == null ? request.session(session) : request.session(session).cookie(csrf));
+        request.session(session).remoteAddress(ip);
+        ResultActions result = mvc.perform(csrf == null ? request : request.cookie(csrf));
         remember(result.andReturn());
         return result;
+    }
+
+    private static int randomByte() {
+        return ThreadLocalRandom.current().nextInt(256);
     }
 
     private void remember(MvcResult result) {

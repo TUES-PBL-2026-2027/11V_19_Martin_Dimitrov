@@ -7,6 +7,8 @@ import com.notiflow.support.TestBusiness;
 import com.notiflow.support.TestBusinesses;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -139,6 +141,23 @@ class SendIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("There is no message and no default template"));
         assertThat(notificationCount()).isZero();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "TELEGRAM, '\"123456\"', 1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, 4096",
+            "DISCORD, null, https://discord.com/api/webhooks/1/abc, 2000"})
+    void countsPrefixAndSuffixInTheLengthLimit(String channel, String recipient, String credential, int max)
+            throws Exception {
+        api.enable(business, channel, credential);
+        String body = "{\"channels\": [{\"channel\": \"%s\", \"recipient\": %s}], \"message\": {\"body\": \"%s\"}}";
+        int longest = max - "[Acme] ".length() - " Bye".length();
+
+        api.send(business, "key", body.formatted(channel, recipient, "a".repeat(longest + 1)))
+                .andExpect(status().isBadRequest());
+        assertThat(notificationCount()).isZero();
+        api.send(business, "key", body.formatted(channel, recipient, "a".repeat(longest)))
+                .andExpect(status().isAccepted());
     }
 
     private int notificationCount() {

@@ -15,6 +15,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -22,9 +23,13 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 @Configuration
 class SecurityConfig {
 
-    private static final String SESSION_PATH = "/api/v1/session";
+    static final String EMAIL_PARAMETER = "email";
+    static final String SESSION_PATH = "/api/v1/session";
+
     private static final RequestMatcher REGISTRATION =
             PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/businesses");
+    private static final RequestMatcher LOGIN =
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, SESSION_PATH);
     private static final RequestMatcher LOGOUT =
             PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.DELETE, SESSION_PATH);
 
@@ -35,14 +40,15 @@ class SecurityConfig {
 
     /** Clients use an API key. The dashboard uses a session cookie and must send a CSRF token. */
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, BusinessAccount account, Login login, SecurityErrors errors) {
+    SecurityFilterChain apiSecurity(HttpSecurity http, BusinessAccount account, Login login, LoginLimits loginLimits,
+                                    SecurityErrors errors) {
         return http
                 .csrf(csrf -> csrf.spa().ignoringRequestMatchers(REGISTRATION, SecurityConfig::hasApiKey))
                 .requestCache(AbstractHttpConfigurer::disable)
                 .authenticationProvider(new LoginAuthenticationProvider(login))
                 .formLogin(form -> form
                         .loginProcessingUrl(SESSION_PATH)
-                        .usernameParameter("email")
+                        .usernameParameter(EMAIL_PARAMETER)
                         .successHandler((request, response, authentication) ->
                                 response.setStatus(HttpStatus.NO_CONTENT.value()))
                         .failureHandler(errors::commence))
@@ -53,7 +59,11 @@ class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
                         .requestMatchers(REGISTRATION).permitAll()
                         .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers("/v3/api-docs/**", "/v3/api-docs.yaml", "/swagger-ui.html", "/swagger-ui/**")
+                        .permitAll()
                         .anyRequest().authenticated())
+                .addFilterBefore(new LoginRateLimitFilter(LOGIN, loginLimits, errors),
+                        UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new ApiKeyFilter(account), AuthorizationFilter.class)
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(errors)

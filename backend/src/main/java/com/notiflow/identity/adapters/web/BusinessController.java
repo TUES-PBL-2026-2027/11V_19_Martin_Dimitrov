@@ -2,6 +2,10 @@ package com.notiflow.identity.adapters.web;
 
 import com.notiflow.identity.application.BusinessAccount;
 import com.notiflow.identity.domain.Business;
+import com.notiflow.shared.web.ErrorResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,6 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@Tag(name = "Business")
 @RequestMapping("/api/v1/business")
 class BusinessController {
 
@@ -31,17 +36,23 @@ class BusinessController {
         this.account = account;
     }
 
+    @Operation(summary = "Show the business profile")
+    @ErrorResponses(401)
     @GetMapping
     BusinessResponse get(@AuthenticationPrincipal UUID businessId) {
         return BusinessResponse.from(account.get(businessId));
     }
 
+    @Operation(summary = "Change the business profile")
+    @ErrorResponses({400, 401, 403})
     @PutMapping
     BusinessResponse update(@AuthenticationPrincipal UUID businessId, @Valid @RequestBody ProfileRequest request) {
         return BusinessResponse.from(account.updateProfile(businessId, request.companyName(),
                 request.messagePrefix(), request.messageSuffix(), request.allowedOrigins()));
     }
 
+    @Operation(summary = "Replace the API key. The old key stops working at once")
+    @ErrorResponses({401, 403})
     @PostMapping("/api-key/rotate")
     ApiKeyResponse rotateApiKey(@AuthenticationPrincipal UUID businessId) {
         return new ApiKeyResponse(account.rotateApiKey(businessId));
@@ -51,10 +62,13 @@ class BusinessController {
             @NotBlank @Size(max = 200) String companyName,
             @NotNull @Size(max = 200) String messagePrefix,
             @NotNull @Size(max = 200) String messageSuffix,
-            @NotNull @Size(max = 20) List<@NotNull @Pattern(regexp = ORIGIN) String> allowedOrigins) {
+            @NotNull @Size(max = 20)
+            @Schema(example = "[\"https://shop.example.com\"]")
+            List<@NotNull @Pattern(regexp = ORIGIN) String> allowedOrigins) {
     }
 
-    record ApiKeyResponse(String apiKey) {
+    record ApiKeyResponse(
+            @Schema(example = FakeExamples.API_KEY, description = FakeExamples.NOTE) String apiKey) {
     }
 
     record BusinessResponse(UUID id, String loginEmail, String companyName, String messagePrefix, String messageSuffix,

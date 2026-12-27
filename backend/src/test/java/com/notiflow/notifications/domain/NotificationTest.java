@@ -1,8 +1,10 @@
 package com.notiflow.notifications.domain;
 
 import com.notiflow.shared.Channel;
+import com.notiflow.shared.InvalidRequestException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.Instant;
@@ -54,6 +56,19 @@ class NotificationTest {
                         .isInstanceOf(IllegalStateException.class);
             }
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"TELEGRAM, 123456, 4096", "DISCORD,, 2000"})
+    void limitsTheLengthOfChatMessages(Channel channel, String recipient, int max) {
+        Target target = new Target(channel, recipient);
+        NotificationRequest request =
+                new NotificationRequest(UUID.randomUUID(), UUID.randomUUID(), "key", "hash", Instant.EPOCH);
+
+        assertThat(Notification.create(request, null, target, new Message(null, "😀".repeat(max)))).isNotNull();
+        assertThatThrownBy(() -> Notification.create(request, null, target, new Message(null, "a".repeat(max + 1))))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining(String.valueOf(max));
     }
 
     private static Notification move(Notification notification, NotificationStatus next) {
