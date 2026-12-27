@@ -40,6 +40,19 @@ class ChannelConfigTest {
     }
 
     @Test
+    void onlyEmailUsesAGmailAccount() {
+        GmailAccount account = new GmailAccount("shop@gmail.com", "abcdefghijklmnop");
+        ChannelConfig config = config(Channel.EMAIL).withGmailAccount(account).withEnabled(true);
+
+        assertThat(config.gmailAccount()).contains(account);
+        assertThat(config.withoutCredential().gmailAccount()).isEmpty();
+        assertThat(config.withoutCredential().enabled()).isTrue();
+        assertThat(config(Channel.TELEGRAM).withCredential(TOKEN).gmailAccount()).isEmpty();
+        assertThatThrownBy(() -> config(Channel.TELEGRAM).withGmailAccount(account))
+                .isInstanceOf(InvalidRequestException.class);
+    }
+
+    @Test
     void acceptsADiscordWebhook() {
         String url = "https://discord.com/api/webhooks/123/abc_DEF-1";
 

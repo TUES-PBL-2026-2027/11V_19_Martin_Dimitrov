@@ -8,6 +8,7 @@ final class FakeExamples {
     static final String INVITE_CODE = "FAKE-invite-code";
     static final String API_KEY = "nf_FAKE_KEY_DO_NOT_USE";
     static final String CREDENTIAL = "123456:FAKE_BOT_TOKEN_DO_NOT_USE";
+    static final String APP_PASSWORD = "FAKE FAKE FAKE FAKE";
 
     private FakeExamples() {
     }

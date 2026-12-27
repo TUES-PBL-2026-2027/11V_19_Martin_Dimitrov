@@ -2,6 +2,7 @@ package com.notiflow.identity.application;
 
 import com.notiflow.identity.application.port.ChannelConfigRepository;
 import com.notiflow.identity.domain.ChannelConfig;
+import com.notiflow.identity.domain.GmailAccount;
 import com.notiflow.shared.Channel;
 import com.notiflow.shared.InvalidRequestException;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,7 @@ class ChannelSettingsTest {
                 .withCredential(TOKEN);
         when(configs.find(BUSINESS_ID, Channel.TELEGRAM)).thenReturn(Optional.of(stored));
 
-        ChannelConfig updated = settings.update(BUSINESS_ID, Channel.TELEGRAM, true, null);
+        ChannelConfig updated = settings.update(BUSINESS_ID, Channel.TELEGRAM, true, null, null);
 
         assertThat(updated).isEqualTo(stored.withEnabled(true));
         verify(configs).save(updated);
@@ -47,8 +48,21 @@ class ChannelSettingsTest {
     }
 
     @Test
+    void keepsTheStoredGmailAccountUntilItIsRemoved() {
+        GmailAccount account = new GmailAccount("shop@gmail.com", "abcdefghijklmnop");
+        ChannelConfig stored = ChannelConfig.disabled(BUSINESS_ID, Channel.EMAIL, Instant.EPOCH)
+                .withGmailAccount(account).withEnabled(true);
+        when(configs.find(BUSINESS_ID, Channel.EMAIL)).thenReturn(Optional.of(stored));
+
+        assertThat(settings.update(BUSINESS_ID, Channel.EMAIL, false, null, null).gmailAccount()).contains(account);
+
+        settings.removeGmailAccount(BUSINESS_ID);
+        verify(configs).save(stored.withoutCredential());
+    }
+
+    @Test
     void savesNothingWhenTheChannelCannotBeEnabled() {
-        assertThatThrownBy(() -> settings.update(BUSINESS_ID, Channel.DISCORD, true, null))
+        assertThatThrownBy(() -> settings.update(BUSINESS_ID, Channel.DISCORD, true, null, null))
                 .isInstanceOf(InvalidRequestException.class);
         verify(configs, never()).save(any());
     }

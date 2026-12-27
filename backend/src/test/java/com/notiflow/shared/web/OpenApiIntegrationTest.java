@@ -95,7 +95,7 @@ class OpenApiIntegrationTest {
                 "RegistrationRequest", List.of("password", "inviteCode"),
                 "RegistrationResponse", List.of("apiKey"),
                 "ApiKeyResponse", List.of("apiKey"),
-                "ChannelRequest", List.of("credential"),
+                "ChannelRequest", List.of("credential", "gmailAppPassword"),
                 "TokenResponse", List.of("token"));
 
         secrets.forEach((schema, fields) -> fields.forEach(field -> {

@@ -29,6 +29,18 @@ public class RateLimiter {
         }
     }
 
+    /** Undoes one check. */
+    public void giveBack(Object key) {
+        Bucket bucket = buckets.getIfPresent(key);
+        if (bucket != null) {
+            bucket.addTokens(1);
+        }
+    }
+
+    public void reset(Object key) {
+        buckets.invalidate(key);
+    }
+
     private Bucket newBucket() {
         return Bucket.builder()
                 .addLimit(limit -> limit.capacity(capacity).refillGreedy(capacity, period))

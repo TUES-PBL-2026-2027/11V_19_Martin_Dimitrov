@@ -5,10 +5,11 @@ import com.notiflow.shared.InvalidRequestException;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/** The credential is the Telegram bot token or the Discord webhook URL. Other channels have none. */
+/** The credential is the Telegram bot token, the Discord webhook URL or the optional Gmail account of EMAIL. */
 public record ChannelConfig(UUID id, UUID businessId, Channel channel, boolean enabled, String credential,
                             Instant createdAt) {
 
@@ -30,6 +31,23 @@ public record ChannelConfig(UUID id, UUID businessId, Channel channel, boolean e
             throw new InvalidRequestException("Invalid credential for " + channel);
         }
         return new ChannelConfig(id, businessId, channel, enabled, newCredential, createdAt);
+    }
+
+    public ChannelConfig withGmailAccount(GmailAccount account) {
+        if (channel != Channel.EMAIL) {
+            throw new InvalidRequestException(channel + " does not use a Gmail account");
+        }
+        return new ChannelConfig(id, businessId, channel, enabled, account.toCredential(), createdAt);
+    }
+
+    public ChannelConfig withoutCredential() {
+        return new ChannelConfig(id, businessId, channel, enabled, null, createdAt);
+    }
+
+    public Optional<GmailAccount> gmailAccount() {
+        return Optional.ofNullable(credential)
+                .filter(saved -> channel == Channel.EMAIL)
+                .map(GmailAccount::fromCredential);
     }
 
     public ChannelConfig withEnabled(boolean newEnabled) {
