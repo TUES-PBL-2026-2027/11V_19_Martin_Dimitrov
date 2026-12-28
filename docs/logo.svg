@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Notiflow logo">
+  <rect width="96" height="96" rx="28" fill="#5145cd" />
+  <g fill="none" stroke-width="9" stroke-linecap="round">
+    <path d="M20 48c26 0 22-25 56-25" stroke="#dad5ff" />
+    <path d="M20 48c26 0 22 25 56 25" stroke="#dad5ff" />
+    <path d="M20 48h56" stroke="#ffffff" />
+  </g>
+</svg>
