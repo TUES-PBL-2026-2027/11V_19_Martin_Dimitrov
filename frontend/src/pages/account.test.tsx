@@ -32,6 +32,24 @@ describe('login', () => {
     expect(screen.getByText('Acme')).toBeVisible()
   })
 
+  it('returns to the page and its filters after the login', async () => {
+    let session = false
+    const calls = stubApi({
+      'GET /business': () => (session ? business : loggedOut()),
+      'GET /timeline': [],
+      'POST /session': () => {
+        session = true
+        return noContent()
+      },
+    })
+    renderApp('/notifications?channel=DISCORD')
+
+    await logIn()
+
+    expect(await screen.findByRole('heading', { name: 'Notifications' })).toBeVisible()
+    expect(calls).toContain('GET /timeline?page=0&size=20&channel=DISCORD')
+  })
+
   it('shows why the login failed', async () => {
     stubApi({ 'GET /business': loggedOut, 'POST /session': loggedOut })
     renderApp('/login')

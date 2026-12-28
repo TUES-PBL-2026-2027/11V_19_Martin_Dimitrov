@@ -13,7 +13,7 @@ export function RequireSession() {
     return <Outlet />
   }
   if (session.data === null) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />
   }
   if (session.error) {
     return (
