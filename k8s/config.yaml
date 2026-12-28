@@ -1,0 +1,16 @@
+# The Secret notiflow-secrets is created by the pipeline and is never committed. Its keys:
+# DATABASE_PASSWORD, NOTIFLOW_INVITE_CODE, NOTIFLOW_ENCRYPTION_KEY, NOTIFLOW_WIDGET_SECRET
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: notiflow-config
+  namespace: notiflow
+data:
+  DATABASE_URL: jdbc:postgresql://postgres:5432/notiflow
+  DATABASE_USERNAME: notiflow
+  SESSION_COOKIE_SECURE: "true"
+  SEND_REQUESTS_PER_MINUTE: "60"
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  MAIL_TLS: "false"
+  MAIL_FROM: notiflow@example.com
