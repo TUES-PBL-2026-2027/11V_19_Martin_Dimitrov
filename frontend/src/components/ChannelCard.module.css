@@ -1,0 +1,67 @@
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-3);
+  background: var(--channel);
+  border-radius: var(--radius);
+}
+
+.card > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+
+.toggle input {
+  appearance: none;
+  position: relative;
+  width: 3rem;
+  height: 1.75rem;
+  margin: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.6);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.toggle input::before {
+  content: '';
+  position: absolute;
+  inset: 0.2rem auto 0.2rem 0.2rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: translate 0.15s;
+}
+
+.toggle input:checked {
+  background: var(--ink);
+}
+
+.toggle input:checked::before {
+  background: white;
+  translate: 1.2rem;
+}
+
+.description {
+  overflow-wrap: anywhere;
+}
+
+.connection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface);
+  border-radius: var(--radius-small);
+}

@@ -17,6 +17,7 @@ export function Layout() {
           <NavLink to="/" end>
             Overview
           </NavLink>
+          <NavLink to="/settings">Settings</NavLink>
         </nav>
         <div className={styles.account}>
           <p className={styles.company}>{session.data?.companyName}</p>
