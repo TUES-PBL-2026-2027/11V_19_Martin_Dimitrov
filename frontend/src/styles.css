@@ -151,7 +151,8 @@ button:active,
   scale: 0.97;
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled='true'] {
   opacity: 0.6;
   scale: none;
   cursor: default;

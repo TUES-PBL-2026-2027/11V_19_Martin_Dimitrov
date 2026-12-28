@@ -24,8 +24,8 @@ export function ChannelCard({ settings }: { settings: ChannelSettings }) {
       <Switch
         label={channelNames[channel]}
         checked={enabled}
-        disabled={toggle.isPending}
-        onChange={() => toggle.mutate()}
+        aria-disabled={toggle.isPending}
+        onChange={() => !toggle.isPending && toggle.mutate()}
       />
       <p className={styles.description}>{describe(settings)}</p>
       <ErrorMessage error={toggle.error} />
@@ -49,7 +49,9 @@ export function ChannelCard({ settings }: { settings: ChannelSettings }) {
 function describe({ channel, hasCredential, gmailAddress }: ChannelSettings) {
   switch (channel) {
     case 'EMAIL':
-      return gmailAddress ? `Sent from ${gmailAddress}.` : 'Sent from the Notiflow address. Connect Gmail to use your own.'
+      return gmailAddress
+        ? `Sent from ${gmailAddress}.`
+        : 'Sent from the Notiflow address. Connect Gmail to use your own.'
     case 'IN_APP':
       return 'Shown inside your own website or app. It needs no connection.'
     default:

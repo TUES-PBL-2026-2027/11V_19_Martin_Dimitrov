@@ -21,13 +21,15 @@ export function Form({ mutation, submitLabel, successMessage, onSubmit, children
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault()
-          onSubmit(new FormData(event.currentTarget), event.currentTarget)
+          if (!isPending) {
+            onSubmit(new FormData(event.currentTarget), event.currentTarget)
+          }
         }}
       >
         {children}
         <ErrorMessage error={error} />
         <div className={styles.submit}>
-          <button className="primary" disabled={isPending}>
+          <button className="primary" aria-disabled={isPending}>
             {submitLabel}
           </button>
           <p role="status">{isSuccess && successMessage}</p>

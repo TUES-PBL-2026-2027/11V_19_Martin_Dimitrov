@@ -39,6 +39,7 @@ describe('login', () => {
     await logIn()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Missing or invalid credentials')
+    expect(screen.getByRole('button', { name: 'Log in' })).toHaveFocus()
   })
 
   it('returns to the login after the logout', async () => {
@@ -74,7 +75,9 @@ describe('registration', () => {
 
   it('shows the errors of the backend next to the fields', async () => {
     stubApi({
-      'POST /businesses': problem(400, 'Invalid request content.', { loginEmail: 'must be a well-formed email address' }),
+      'POST /businesses': problem(400, 'Invalid request content.', {
+        loginEmail: 'must be a well-formed email address',
+      }),
     })
     renderApp('/register')
 
