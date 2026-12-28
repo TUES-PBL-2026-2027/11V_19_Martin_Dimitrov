@@ -8,3 +8,9 @@
 .form > * {
   max-width: 100%;
 }
+
+.submit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}

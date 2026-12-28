@@ -5,23 +5,33 @@ import { FieldErrors } from './FieldErrors'
 import styles from './Form.module.css'
 
 interface Props {
-  error: Error | null
-  onSubmit: (values: FormData) => void
-  children: ReactNode
+  mutation: { error: Error | null; isPending: boolean; isSuccess: boolean }
+  submitLabel: string
+  successMessage?: string
+  onSubmit: (values: FormData, form: HTMLFormElement) => void
+  children?: ReactNode
 }
 
-export function Form({ error, onSubmit, children }: Props) {
+export function Form({ mutation, submitLabel, successMessage, onSubmit, children }: Props) {
+  const { error, isPending, isSuccess } = mutation
+
   return (
     <FieldErrors value={error instanceof ApiError ? error.fieldErrors : {}}>
       <form
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault()
-          onSubmit(new FormData(event.currentTarget))
+          onSubmit(new FormData(event.currentTarget), event.currentTarget)
         }}
       >
         {children}
         <ErrorMessage error={error} />
+        <div className={styles.submit}>
+          <button className="primary" disabled={isPending}>
+            {submitLabel}
+          </button>
+          <p role="status">{isSuccess && successMessage}</p>
+        </div>
       </form>
     </FieldErrors>
   )

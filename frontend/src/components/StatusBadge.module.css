@@ -1,0 +1,55 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.15rem 0.75rem 0.15rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--status);
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.PENDING {
+  --status: var(--page);
+}
+
+.SENDING {
+  --status: var(--sky);
+}
+
+.RETRYING {
+  --status: var(--butter);
+}
+
+.SENT {
+  --status: var(--mint);
+}
+
+.FAILED {
+  --status: var(--rose);
+  color: var(--danger);
+}
+
+.SENT::before,
+.FAILED::before {
+  background: currentColor;
+}
+
+.SENDING::before {
+  animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.2;
+  }
+}
