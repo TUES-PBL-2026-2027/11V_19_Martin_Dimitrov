@@ -19,23 +19,23 @@
 }
 
 .PENDING {
-  --status: var(--page);
+  --status: var(--tint-1);
 }
 
 .SENDING {
-  --status: var(--sky);
+  --status: var(--tint-2);
 }
 
 .RETRYING {
-  --status: var(--butter);
+  --status: var(--tint-2);
 }
 
 .SENT {
-  --status: var(--mint);
+  --status: var(--tint-3);
 }
 
 .FAILED {
-  --status: var(--rose);
+  --status: var(--error-tint);
   color: var(--danger);
 }
 

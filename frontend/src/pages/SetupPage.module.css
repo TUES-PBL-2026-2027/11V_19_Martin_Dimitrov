@@ -3,8 +3,6 @@
   place-items: start center;
   min-height: 100dvh;
   padding: clamp(0rem, 6vh, 5rem) var(--space-2);
-  background: var(--channel, var(--butter));
-  transition: background 0.4s;
 }
 
 .sheet {
@@ -32,7 +30,7 @@
 }
 
 .steps .done {
-  background: var(--ink);
+  background: var(--accent);
 }
 
 .progress {

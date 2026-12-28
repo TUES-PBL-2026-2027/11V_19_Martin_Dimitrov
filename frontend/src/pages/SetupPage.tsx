@@ -36,7 +36,7 @@ export function SetupPage() {
   }
 
   return (
-    <div className={styles.page} data-channel={channel}>
+    <div className={styles.page}>
       <main className={styles.sheet}>
         <Logo />
         <div>

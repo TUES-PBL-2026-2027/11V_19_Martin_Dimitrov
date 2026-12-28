@@ -36,8 +36,8 @@
 }
 
 .nav a[aria-current='page'] {
-  background: var(--ink);
-  color: white;
+  background: var(--tint-3);
+  color: var(--ink);
 }
 
 .account {

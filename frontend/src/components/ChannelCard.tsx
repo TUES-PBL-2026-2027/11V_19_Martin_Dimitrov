@@ -6,6 +6,7 @@ import { ChannelForm } from './ChannelForm'
 import { channelNames } from './channels'
 import { ConfirmButton } from './ConfirmButton'
 import { ErrorMessage } from './ErrorMessage'
+import { Switch } from './Switch'
 
 export function ChannelCard({ settings }: { settings: ChannelSettings }) {
   const { channel, enabled, hasCredential, gmailAddress } = settings
@@ -18,19 +19,14 @@ export function ChannelCard({ settings }: { settings: ChannelSettings }) {
   const removeGmail = useMutation({ mutationFn: notiflow.removeGmailAccount, onSuccess })
 
   return (
-    <section className={styles.card} data-channel={channel}>
+    <section className={styles.card}>
       <h3>{channelNames[channel]}</h3>
-      <label className={styles.toggle}>
-        <input
-          type="checkbox"
-          role="switch"
-          aria-label={channelNames[channel]}
-          checked={enabled}
-          disabled={toggle.isPending}
-          onChange={() => toggle.mutate()}
-        />
-        {enabled ? 'On' : 'Off'}
-      </label>
+      <Switch
+        label={channelNames[channel]}
+        checked={enabled}
+        disabled={toggle.isPending}
+        onChange={() => toggle.mutate()}
+      />
       <p className={styles.description}>{describe(settings)}</p>
       <ErrorMessage error={toggle.error} />
       {channel !== 'IN_APP' && (

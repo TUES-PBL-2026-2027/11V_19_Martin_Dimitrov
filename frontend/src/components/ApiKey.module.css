@@ -8,7 +8,7 @@
   max-width: 100%;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-small);
-  background: var(--butter);
+  background: var(--tint-2);
   overflow-wrap: anywhere;
   user-select: all;
 }

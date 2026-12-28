@@ -18,7 +18,7 @@ export function TestMessage({ channel }: { channel: Channel }) {
   const sentId = send.data?.notifications[0]?.id
 
   return (
-    <section className={styles.test} data-channel={channel}>
+    <section className={styles.test}>
       <h2>{channelNames[channel]}</h2>
       <Form
         mutation={send}

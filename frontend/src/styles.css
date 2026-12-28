@@ -1,20 +1,19 @@
 :root {
-  --page: #eeeffc;
+  --page: #efedff;
   --surface: #ffffff;
   --ink: #211f4a;
   --muted: #5a5880;
-  --line: #dddef3;
+  --line: #e2dffa;
   --control-line: #8583ab;
   --accent: #5145cd;
   --accent-strong: #3f34ab;
   --danger: #a3173f;
 
-  --sky: #c4e4ff;
-  --mint: #bbf0d8;
-  --lavender: #dacfff;
-  --peach: #ffd9c2;
-  --rose: #ffd6df;
-  --butter: #ffeca8;
+  --tint-1: #f5f4ff;
+  --tint-2: #e9e6ff;
+  --tint-3: #dad5ff;
+  --tint-4: #c9c2ff;
+  --error-tint: #ffe9ee;
 
   --space-1: 0.5rem;
   --space-2: 1rem;
@@ -111,27 +110,33 @@ textarea {
   border-color: var(--danger);
 }
 
-button {
+button,
+.button {
+  display: inline-block;
   padding: 0.65rem 1.25rem;
   background: transparent;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--accent);
   border-radius: var(--radius-pill);
+  color: inherit;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
 }
 
-button:hover {
-  background: var(--ink);
-  color: white;
+button:hover,
+.button:hover {
+  background: var(--tint-2);
 }
 
-button.primary {
+button.primary,
+.button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: white;
 }
 
-button.primary:hover {
+button.primary:hover,
+.button.primary:hover {
   background: var(--accent-strong);
 }
 
@@ -141,7 +146,8 @@ button.danger {
   color: white;
 }
 
-button:active {
+button:active,
+.button:active {
   scale: 0.97;
 }
 
@@ -155,22 +161,6 @@ summary {
   width: fit-content;
   font-weight: 600;
   cursor: pointer;
-}
-
-[data-channel='EMAIL'] {
-  --channel: var(--sky);
-}
-
-[data-channel='TELEGRAM'] {
-  --channel: var(--mint);
-}
-
-[data-channel='DISCORD'] {
-  --channel: var(--lavender);
-}
-
-[data-channel='IN_APP'] {
-  --channel: var(--peach);
 }
 
 [tabindex='-1']:focus {
