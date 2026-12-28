@@ -1,9 +1,12 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { FakeEventSource } from '../test/FakeEventSource'
 import { business, noContent, problem, renderApp, stubApi } from '../test/render'
 
 const loggedOut = () => problem(401, 'Missing or invalid credentials')
+
+beforeEach(() => FakeEventSource.install())
 
 async function logIn() {
   await userEvent.type(await screen.findByLabelText('Email'), 'owner@acme.com')

@@ -7,3 +7,5 @@ export const statusNames: Record<Status, string> = {
   SENT: 'Sent',
   FAILED: 'Failed',
 }
+
+export const allStatuses = Object.keys(statusNames) as Status[]
