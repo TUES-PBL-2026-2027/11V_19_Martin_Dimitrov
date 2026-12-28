@@ -4,3 +4,5 @@ target/
 .vscode/
 .env
 CLAUDE.md
+node_modules/
+dist/

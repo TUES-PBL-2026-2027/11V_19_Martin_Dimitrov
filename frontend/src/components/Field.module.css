@@ -1,0 +1,19 @@
+.field {
+  display: grid;
+  gap: 0.35rem;
+  width: 26rem;
+}
+
+.field label {
+  font-weight: 550;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.error {
+  color: var(--danger);
+  font-size: var(--text-small);
+}
