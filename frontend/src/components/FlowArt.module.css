@@ -1,0 +1,34 @@
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.art path {
+  fill: none;
+  stroke: var(--tint-4);
+  stroke-width: 111;
+  stroke-dasharray: 1;
+  animation: flow 1.4s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+}
+
+.art path:nth-child(2) {
+  stroke: var(--tint-3);
+  animation-delay: 0.1s;
+}
+
+.art path:nth-child(3) {
+  stroke: var(--tint-2);
+  animation-delay: 0.2s;
+}
+
+.art path:nth-child(4) {
+  stroke: var(--surface);
+  animation-delay: 0.3s;
+}
+
+@keyframes flow {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

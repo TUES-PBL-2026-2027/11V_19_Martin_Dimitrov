@@ -17,16 +17,14 @@ export function LoginPage() {
   return (
     <AccountPage title="Log in">
       <Form
-        error={login.error}
+        mutation={login}
+        submitLabel="Log in"
         onSubmit={(values) =>
           login.mutate({ email: String(values.get('email')), password: String(values.get('password')) })
         }
       >
         <Field label="Email" name="email" type="email" autoComplete="username" required />
         <Field label="Password" name="password" type="password" autoComplete="current-password" required />
-        <button className="primary" disabled={login.isPending}>
-          Log in
-        </button>
       </Form>
       <p>
         New here? <Link to="/register">Create an account</Link>

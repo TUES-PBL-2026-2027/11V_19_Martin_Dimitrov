@@ -1,0 +1,28 @@
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-3);
+  background: var(--tint-1);
+  border-radius: var(--radius);
+}
+
+.card > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+
+.description {
+  overflow-wrap: anywhere;
+}
+
+.connection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface);
+  border-radius: var(--radius-small);
+}

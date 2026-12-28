@@ -1,7 +1,7 @@
 .error {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-small);
-  background: var(--rose);
+  background: var(--error-tint);
   color: var(--danger);
   overflow-wrap: anywhere;
 }

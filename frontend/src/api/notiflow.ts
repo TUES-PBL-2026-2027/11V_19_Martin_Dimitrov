@@ -1,13 +1,19 @@
 import { request } from './client'
 
-export interface Business {
-  id: string
-  loginEmail: string
+export type Channel = 'EMAIL' | 'TELEGRAM' | 'DISCORD' | 'IN_APP'
+export type Status = 'PENDING' | 'SENDING' | 'RETRYING' | 'SENT' | 'FAILED'
+
+export interface Profile {
   companyName: string
   messagePrefix: string
   messageSuffix: string
-  apiKeyPrefix: string
   allowedOrigins: string[]
+}
+
+export interface Business extends Profile {
+  id: string
+  loginEmail: string
+  apiKeyPrefix: string
   createdAt: string
 }
 
@@ -25,11 +31,68 @@ export interface Registration {
   messageSuffix: string
 }
 
+export interface ChannelSettings {
+  channel: Channel
+  enabled: boolean
+  hasCredential: boolean
+  gmailAddress: string | null
+}
+
+export interface ChannelUpdate {
+  enabled: boolean
+  credential?: string
+  gmailAddress?: string
+  gmailAppPassword?: string
+}
+
+export interface Message {
+  subject: string
+  body: string
+}
+
+export interface Notification {
+  id: string
+  channel: Channel
+  recipient: string | null
+  subject: string | null
+  body: string
+  status: Status
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Attempt {
+  number: number
+  outcome: 'SENT' | 'TEMPORARY_FAILURE' | 'PERMANENT_FAILURE' | 'LEASE_EXPIRED'
+  error: string | null
+  attemptedAt: string
+}
+
+export interface NotificationDetails {
+  notification: Notification
+  attempts: Attempt[]
+}
+
 export const notiflow = {
   register: (registration: Registration) =>
     request<{ businessId: string; apiKey: string }>('POST', '/businesses', { json: registration }),
   login: (credentials: Credentials) =>
     request('POST', '/session', { form: new URLSearchParams({ ...credentials }) }),
   logout: () => request('DELETE', '/session'),
+
   getBusiness: () => request<Business>('GET', '/business'),
+  updateProfile: (profile: Profile) => request<Business>('PUT', '/business', { json: profile }),
+  rotateApiKey: () => request<{ apiKey: string }>('POST', '/business/api-key/rotate'),
+
+  getChannels: () => request<ChannelSettings[]>('GET', '/channels'),
+  updateChannel: (channel: Channel, update: ChannelUpdate) =>
+    request<ChannelSettings>('PUT', `/channels/${channel}`, { json: update }),
+  removeGmailAccount: () => request('DELETE', '/channels/EMAIL/gmail-account'),
+
+  send: (channel: Channel, recipient: string | null, message: Message) =>
+    request<{ notifications: { id: string }[] }>('POST', '/notifications', {
+      headers: { 'Idempotency-Key': `dashboard-${channel}-${Date.now()}` },
+      json: { channels: [{ channel, recipient }], message },
+    }),
+  getNotification: (id: string) => request<NotificationDetails>('GET', `/timeline/${id}`),
 }

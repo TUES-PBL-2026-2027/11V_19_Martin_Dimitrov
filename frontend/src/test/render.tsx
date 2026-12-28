@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
+import type { ChannelSettings } from '../api/notiflow'
 import { App } from '../App'
 
 type Answer = Response | object | ((request: { json: unknown; form: URLSearchParams }) => Response | object)
@@ -15,6 +16,14 @@ export const business = {
   allowedOrigins: [],
   createdAt: '2026-01-01T00:00:00Z',
 }
+
+const off = { enabled: false, hasCredential: false, gmailAddress: null }
+export const channels: ChannelSettings[] = [
+  { channel: 'EMAIL', ...off },
+  { channel: 'TELEGRAM', ...off },
+  { channel: 'DISCORD', ...off },
+  { channel: 'IN_APP', ...off },
+]
 
 export function problem(status: number, detail: string, errors?: Record<string, string>) {
   return Response.json({ detail, errors }, { status })

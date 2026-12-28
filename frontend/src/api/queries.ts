@@ -1,0 +1,15 @@
+import { queryOptions } from '@tanstack/react-query'
+import { notiflow } from './notiflow'
+
+/** A key that was just created. It stays in memory until the person has saved it. */
+export const newApiKeyQuery = queryOptions({
+  queryKey: ['newApiKey'],
+  queryFn: (): string | null => null,
+  staleTime: Infinity,
+})
+
+export const channelsQuery = queryOptions({ queryKey: ['channels'], queryFn: notiflow.getChannels })
+
+export function notificationQuery(id: string) {
+  return queryOptions({ queryKey: ['notifications', 'details', id], queryFn: () => notiflow.getNotification(id) })
+}

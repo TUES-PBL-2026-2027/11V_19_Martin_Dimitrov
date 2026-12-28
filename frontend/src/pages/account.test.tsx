@@ -80,13 +80,4 @@ describe('registration', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid request content.')
     expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Email must be a well-formed email address')
   })
-
-  it('opens the login after the registration', async () => {
-    stubApi({ 'GET /business': loggedOut, 'POST /businesses': { businessId: 'b1', apiKey: 'nf_secret' } })
-    renderApp('/register')
-
-    await register()
-
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeVisible()
-  })
 })

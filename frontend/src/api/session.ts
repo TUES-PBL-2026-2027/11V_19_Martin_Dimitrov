@@ -23,7 +23,7 @@ export function useLogin() {
     mutationFn: notiflow.login,
     onSuccess: () => {
       forgetBusinessData(queryClient)
-      return queryClient.invalidateQueries(sessionQuery)
+      return queryClient.fetchQuery(sessionQuery)
     },
   })
 }

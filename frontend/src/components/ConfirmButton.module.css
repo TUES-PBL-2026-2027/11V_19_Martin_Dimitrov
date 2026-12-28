@@ -1,0 +1,21 @@
+.dialog {
+  max-width: min(28rem, calc(100vw - 2rem));
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  color: inherit;
+}
+
+.dialog::backdrop {
+  background: rgb(38 48 74 / 0.4);
+}
+
+.dialog > * + * {
+  margin-top: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
