@@ -46,8 +46,8 @@ services:
       MAIL_USERNAME: ${MAIL_USERNAME:-}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-notiflow@example.com}
-    ports:
-      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+      # Not published, so only the frontend can set the forwarded headers
+      SERVER_FORWARDHEADERSSTRATEGY: native
     depends_on:
       postgres:
         condition: service_healthy
@@ -61,6 +61,23 @@ services:
       timeout: 3s
       retries: 5
       start_period: 60s
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+        # nginx looks up the address of the backend only when it starts
+        restart: true
+    networks:
+      - notiflow
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
 networks:
   notiflow:
