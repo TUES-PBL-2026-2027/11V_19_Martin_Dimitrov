@@ -6,7 +6,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: ghcr.io/tues-pbl-2026-2027/notiflow-backend
+  IMAGE: ghcr.io/tues-pbl-2026-2027/11v_19_martin_dimitrov/backend
 
 jobs:
   build-and-test:
