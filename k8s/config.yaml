@@ -14,3 +14,5 @@ data:
   MAIL_PORT: "1025"
   MAIL_TLS: "false"
   MAIL_FROM: notiflow@example.com
+  # The backend is reached only through the frontend, which sets the forwarded headers
+  SERVER_FORWARDHEADERSSTRATEGY: native
