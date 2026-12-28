@@ -4,11 +4,11 @@ import { Route, Routes } from 'react-router'
 import { createQueryClient } from './api/queryClient'
 import { Layout } from './components/Layout'
 import { RequireSession } from './components/RequireSession'
-import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { NotificationPage } from './pages/NotificationPage'
 import { NotificationsPage } from './pages/NotificationsPage'
+import { OverviewPage } from './pages/OverviewPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { SetupPage } from './pages/SetupPage'
@@ -26,7 +26,7 @@ export function App() {
         <Route element={<RequireSession />}>
           <Route path="/setup" element={<SetupPage />} />
           <Route element={<Layout />}>
-            <Route index element={<HomePage />} />
+            <Route index element={<OverviewPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/notifications/:id" element={<NotificationPage />} />
             <Route path="/templates" element={<TemplatesPage />} />

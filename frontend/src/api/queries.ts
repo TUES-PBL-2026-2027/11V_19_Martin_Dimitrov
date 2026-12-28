@@ -16,6 +16,11 @@ export function templateQuery(id: string) {
   return queryOptions({ queryKey: ['template', id], queryFn: () => notiflow.getTemplate(id) })
 }
 
+export const statisticsQuery = queryOptions({
+  queryKey: ['notifications', 'statistics'],
+  queryFn: notiflow.getStatistics,
+})
+
 export function notificationsQuery(filter: NotificationFilter) {
   return queryOptions({
     queryKey: ['notifications', 'list', filter],

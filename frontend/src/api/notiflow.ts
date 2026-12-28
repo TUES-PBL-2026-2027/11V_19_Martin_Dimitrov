@@ -88,6 +88,12 @@ export interface NotificationDetails {
   attempts: Attempt[]
 }
 
+export interface StatusCount {
+  channel: Channel
+  status: Status
+  count: number
+}
+
 export interface NotificationFilter {
   channel: string
   status: string
@@ -128,5 +134,6 @@ export const notiflow = {
     if (status) params.set('status', status)
     return request<Notification[]>('GET', `/timeline?${params}`)
   },
+  getStatistics: () => request<StatusCount[]>('GET', '/statistics'),
   getNotification: (id: string) => request<NotificationDetails>('GET', `/timeline/${id}`),
 }

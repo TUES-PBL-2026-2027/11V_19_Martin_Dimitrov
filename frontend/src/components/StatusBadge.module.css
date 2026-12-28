@@ -4,7 +4,6 @@
   gap: 0.45rem;
   padding: 0.15rem 0.75rem 0.15rem 0.6rem;
   border-radius: var(--radius-pill);
-  background: var(--status);
   font-size: var(--text-small);
   font-weight: 600;
   white-space: nowrap;
@@ -19,23 +18,23 @@
 }
 
 .PENDING {
-  --status: var(--tint-1);
+  background: var(--status, var(--tint-1));
 }
 
 .SENDING {
-  --status: var(--tint-2);
+  background: var(--status, var(--tint-2));
 }
 
 .RETRYING {
-  --status: var(--tint-2);
+  background: var(--status, var(--tint-2));
 }
 
 .SENT {
-  --status: var(--tint-3);
+  background: var(--status, var(--tint-3));
 }
 
 .FAILED {
-  --status: var(--error-tint);
+  background: var(--status, var(--error-tint));
   color: var(--danger);
 }
 
