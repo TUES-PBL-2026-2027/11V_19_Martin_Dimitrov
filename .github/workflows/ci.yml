@@ -37,7 +37,9 @@ jobs:
       - name: Log in to GHCR
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: $env:TOKEN | docker login ghcr.io -u $env:GITHUB_ACTOR --password-stdin
+        # Windows PowerShell adds a BOM to piped text, which breaks the token
+        shell: cmd
+        run: echo %TOKEN%| docker login ghcr.io -u %GITHUB_ACTOR% --password-stdin
       - name: Push
         run: docker push "${env:IMAGE}:$env:GITHUB_SHA"
       - name: Log out
