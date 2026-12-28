@@ -2,7 +2,7 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { ApiError, isUnauthorized } from './client'
 import { sessionQuery } from './session'
 
-const MAX_RETRIES = 2
+const MAX_RETRIES = 1
 
 export function createQueryClient() {
   const endExpiredSession = (error: Error) => {
