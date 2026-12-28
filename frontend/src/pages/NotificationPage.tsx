@@ -5,6 +5,7 @@ import type { NotificationDetails } from '../api/notiflow'
 import { useLiveUpdates } from '../api/useLiveUpdates'
 import { AttemptList } from '../components/AttemptList'
 import { ChannelTag } from '../components/ChannelTag'
+import { PageTitle } from '../components/PageTitle'
 import { QueryState } from '../components/QueryState'
 import { StatusBadge } from '../components/StatusBadge'
 import { Time } from '../components/Time'
@@ -17,7 +18,7 @@ export function NotificationPage() {
 
   return (
     <div className={styles.page}>
-      <h1>Notification</h1>
+      <PageTitle>Notification</PageTitle>
       {details.data ? <Details {...details.data} /> : <QueryState query={details} />}
       <p>
         <Link to="/notifications">All notifications</Link>

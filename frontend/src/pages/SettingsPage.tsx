@@ -4,6 +4,7 @@ import { channelsQuery } from '../api/queries'
 import { sessionQuery } from '../api/session'
 import { ApiKey } from '../components/ApiKey'
 import { ChannelCard } from '../components/ChannelCard'
+import { PageTitle } from '../components/PageTitle'
 import { ProfileForm } from '../components/ProfileForm'
 import { QueryState } from '../components/QueryState'
 import styles from './SettingsPage.module.css'
@@ -14,7 +15,7 @@ export function SettingsPage() {
 
   return (
     <div className={styles.page}>
-      <h1>Settings</h1>
+      <PageTitle>Settings</PageTitle>
       <section className={styles.section}>
         <h2>Channels</h2>
         {channels.data?.map((settings) => <ChannelCard key={settings.channel} settings={settings} />) ?? (

@@ -5,6 +5,7 @@ import { useLiveUpdates } from '../api/useLiveUpdates'
 import { ApiKey } from '../components/ApiKey'
 import { ChannelForm } from '../components/ChannelForm'
 import type { ExternalChannel } from '../components/channels'
+import { focus } from '../components/focus'
 import { Logo } from '../components/Logo'
 import { QueryState } from '../components/QueryState'
 import { TestMessage } from '../components/TestMessage'
@@ -48,6 +49,7 @@ export function SetupPage() {
           <p className={styles.progress}>
             Step {step} of {titles.length}
           </p>
+          <title>Setup - Notiflow</title>
           <h1 key={step} ref={focus} tabIndex={-1}>
             {titles[step - 1]}
           </h1>
@@ -106,9 +108,4 @@ function StepButton({ label, onClick }: { label: string; onClick: () => void }) 
       {label}
     </button>
   )
-}
-
-/** Tells screen readers that a new step is open. */
-function focus(heading: HTMLElement | null) {
-  heading?.focus()
 }

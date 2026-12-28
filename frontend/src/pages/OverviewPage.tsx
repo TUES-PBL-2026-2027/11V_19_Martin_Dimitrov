@@ -4,6 +4,7 @@ import { notificationsQuery, statisticsQuery } from '../api/queries'
 import { useLiveUpdates } from '../api/useLiveUpdates'
 import { ChannelFlow } from '../components/ChannelFlow'
 import { NotificationList } from '../components/NotificationList'
+import { PageTitle } from '../components/PageTitle'
 import { QueryState } from '../components/QueryState'
 import styles from './OverviewPage.module.css'
 
@@ -17,7 +18,7 @@ export function OverviewPage() {
   return (
     <div className={styles.page}>
       <div>
-        <h1>Overview</h1>
+        <PageTitle>Overview</PageTitle>
         <p>The last 30 days, updated live.</p>
       </div>
       {statistics.data ? <ChannelFlow counts={statistics.data} /> : <QueryState query={statistics} />}
