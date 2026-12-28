@@ -211,7 +211,7 @@ These borders are not only a promise. [`ArchitectureTest`](backend/src/test/java
 
 ## Database
 
-PostgreSQL with 9 tables. Flyway creates them from the [migrations](backend/src/main/resources/db/migration) when the backend starts.
+PostgreSQL with 9 tables. Flyway creates them from the [migrations](backend/src/main/resources/db/migration) when the backend starts. The same schema is also available [as a picture](docs/er-diagram.png).
 
 ```mermaid
 erDiagram
