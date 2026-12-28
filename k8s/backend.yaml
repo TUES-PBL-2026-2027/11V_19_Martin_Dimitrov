@@ -39,7 +39,7 @@ spec:
       containers:
         - name: backend
           # The pipeline replaces COMMIT_SHA
-          image: ghcr.io/tues-pbl-2026-2027/notiflow-backend:COMMIT_SHA
+          image: ghcr.io/tues-pbl-2026-2027/11v_19_martin_dimitrov/backend:COMMIT_SHA
           ports:
             - containerPort: 8080
           envFrom:
