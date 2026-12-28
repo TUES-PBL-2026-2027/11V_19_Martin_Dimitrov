@@ -6,10 +6,10 @@ permissions:
   contents: read
 
 env:
-  IMAGE: ghcr.io/tues-pbl-2026-2027/11v_19_martin_dimitrov/backend
+  IMAGES: ghcr.io/tues-pbl-2026-2027/11v_19_martin_dimitrov
 
 jobs:
-  build-and-test:
+  backend:
     runs-on: [self-hosted, Windows]
     timeout-minutes: 30
     defaults:
@@ -19,9 +19,25 @@ jobs:
       - uses: actions/checkout@v7
       - run: .\mvnw.cmd -B verify
 
+  frontend:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
   image:
     if: github.ref == 'refs/heads/main'
-    needs: build-and-test
+    needs: [backend, frontend]
+    strategy:
+      matrix:
+        app: [backend, frontend]
     runs-on: [self-hosted, Windows]
     timeout-minutes: 20
     permissions:
@@ -33,7 +49,7 @@ jobs:
         run: >-
           docker build --build-arg COMMIT_SHA=$env:GITHUB_SHA
           --label org.opencontainers.image.source=https://github.com/$env:GITHUB_REPOSITORY
-          -t "${env:IMAGE}:$env:GITHUB_SHA" backend
+          -t "$env:IMAGES/${{ matrix.app }}:$env:GITHUB_SHA" ${{ matrix.app }}
       - name: Log in to GHCR
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -41,7 +57,7 @@ jobs:
         shell: cmd
         run: echo %TOKEN%| docker login ghcr.io -u %GITHUB_ACTOR% --password-stdin
       - name: Push
-        run: docker push "${env:IMAGE}:$env:GITHUB_SHA"
+        run: docker push "$env:IMAGES/${{ matrix.app }}:$env:GITHUB_SHA"
       - name: Log out
         if: always()
         run: docker logout ghcr.io
@@ -79,16 +95,22 @@ jobs:
           } | ConvertTo-Json | kubectl --context docker-desktop apply -f -
       - name: Apply the configuration, postgres and mailpit
         run: kubectl --context docker-desktop apply -f k8s/config.yaml -f k8s/postgres.yaml -f k8s/mailpit.yaml
-      - name: Remember the running image
+      - name: Remember the running images
         id: before
         run: |
-          $image = kubectl --context docker-desktop -n notiflow get deployment backend --ignore-not-found -o 'jsonpath={.spec.template.spec.containers[0].image}'
-          "image=$image" >> $env:GITHUB_OUTPUT
-      - name: Apply the backend
-        run: (Get-Content k8s/backend.yaml) -replace ':COMMIT_SHA', ":$env:GITHUB_SHA" | kubectl --context docker-desktop apply -f -
+          foreach ($app in 'backend', 'frontend') {
+            $image = kubectl --context docker-desktop -n notiflow get deployment $app --ignore-not-found -o 'jsonpath={.spec.template.spec.containers[0].image}'
+            "$app=$image" >> $env:GITHUB_OUTPUT
+          }
+      - name: Apply the backend and the frontend
+        run: |
+          foreach ($app in 'backend', 'frontend') {
+            (Get-Content "k8s/$app.yaml") -replace ':COMMIT_SHA', ":$env:GITHUB_SHA" | kubectl --context docker-desktop apply -f -
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
       - name: Wait for the rollout
         run: |
-          foreach ($workload in 'statefulset/postgres', 'deployment/mailpit', 'deployment/backend') {
+          foreach ($workload in 'statefulset/postgres', 'deployment/mailpit', 'deployment/backend', 'deployment/frontend') {
             kubectl --context docker-desktop -n notiflow rollout status $workload --timeout=5m
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
@@ -98,12 +120,16 @@ jobs:
           kubectl --context docker-desktop -n notiflow get pods -o wide
           kubectl --context docker-desktop -n notiflow describe pods
       - name: Roll back
-        if: failure() && steps.before.outputs.image != ''
+        if: failure() && steps.before.outcome == 'success'
         env:
-          BEFORE: ${{ steps.before.outputs.image }}
+          BEFORE: ${{ toJSON(steps.before.outputs) }}
         run: |
-          $image = kubectl --context docker-desktop -n notiflow get deployment backend -o 'jsonpath={.spec.template.spec.containers[0].image}'
-          if ($image -eq $env:BEFORE) { 'The backend was not changed'; exit 0 }
-          kubectl --context docker-desktop -n notiflow rollout undo deployment/backend
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          kubectl --context docker-desktop -n notiflow rollout status deployment/backend --timeout=5m
+          $before = $env:BEFORE | ConvertFrom-Json
+          foreach ($app in 'backend', 'frontend') {
+            $image = kubectl --context docker-desktop -n notiflow get deployment $app --ignore-not-found -o 'jsonpath={.spec.template.spec.containers[0].image}'
+            if (-not $before.$app -or $image -eq $before.$app) { "Nothing to roll back for $app"; continue }
+            kubectl --context docker-desktop -n notiflow rollout undo deployment/$app
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            kubectl --context docker-desktop -n notiflow rollout status deployment/$app --timeout=5m
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
