@@ -17,6 +17,7 @@ export function Layout() {
           <NavLink to="/" end>
             Overview
           </NavLink>
+          <NavLink to="/notifications">Notifications</NavLink>
           <NavLink to="/templates">Templates</NavLink>
           <NavLink to="/settings">Settings</NavLink>
         </nav>

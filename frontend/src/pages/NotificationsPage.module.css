@@ -1,0 +1,29 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 14rem));
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.filter {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.filter select {
+  font-weight: 400;
+}
+
+.empty {
+  padding: var(--space-3);
+  background: var(--tint-1);
+  border-radius: var(--radius);
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

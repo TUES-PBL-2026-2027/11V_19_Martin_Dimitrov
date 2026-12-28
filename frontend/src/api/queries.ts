@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { notiflow } from './notiflow'
+import { notiflow, type NotificationFilter } from './notiflow'
 
 /** A key that was just created. It stays in memory until the person has saved it. */
 export const newApiKeyQuery = queryOptions({
@@ -14,6 +14,13 @@ export const templatesQuery = queryOptions({ queryKey: ['templates'], queryFn: n
 
 export function templateQuery(id: string) {
   return queryOptions({ queryKey: ['template', id], queryFn: () => notiflow.getTemplate(id) })
+}
+
+export function notificationsQuery(filter: NotificationFilter) {
+  return queryOptions({
+    queryKey: ['notifications', 'list', filter],
+    queryFn: () => notiflow.getNotifications(filter),
+  })
 }
 
 export function notificationQuery(id: string) {

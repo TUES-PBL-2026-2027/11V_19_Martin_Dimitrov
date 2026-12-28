@@ -88,6 +88,13 @@ export interface NotificationDetails {
   attempts: Attempt[]
 }
 
+export interface NotificationFilter {
+  channel: string
+  status: string
+  page: number
+  size: number
+}
+
 export const notiflow = {
   register: (registration: Registration) =>
     request<{ businessId: string; apiKey: string }>('POST', '/businesses', { json: registration }),
@@ -115,5 +122,11 @@ export const notiflow = {
       headers: { 'Idempotency-Key': `dashboard-${channel}-${Date.now()}` },
       json: { channels: [{ channel, recipient }], message },
     }),
+  getNotifications: ({ channel, status, page, size }: NotificationFilter) => {
+    const params = new URLSearchParams({ page: String(page), size: String(size) })
+    if (channel) params.set('channel', channel)
+    if (status) params.set('status', status)
+    return request<Notification[]>('GET', `/timeline?${params}`)
+  },
   getNotification: (id: string) => request<NotificationDetails>('GET', `/timeline/${id}`),
 }

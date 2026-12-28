@@ -1,0 +1,32 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 44rem);
+  gap: var(--space-3);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  overflow-wrap: anywhere;
+}
+
+.message {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--tint-1);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.message p {
+  white-space: pre-wrap;
+}
