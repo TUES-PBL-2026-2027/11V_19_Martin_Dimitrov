@@ -1,4 +1,5 @@
 import '@fontsource-variable/onest'
+import '@fontsource-variable/unbounded'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'

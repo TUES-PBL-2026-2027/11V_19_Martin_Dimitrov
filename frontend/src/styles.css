@@ -1,20 +1,20 @@
 :root {
-  --page: #f6f8fc;
+  --page: #eeeffc;
   --surface: #ffffff;
-  --ink: #26304a;
-  --muted: #59647d;
-  --line: #dfe5ef;
-  --control-line: #828da6;
-  --accent: #4a5aa8;
-  --accent-strong: #3c4a90;
-  --danger: #9b2c40;
+  --ink: #211f4a;
+  --muted: #5a5880;
+  --line: #dddef3;
+  --control-line: #8583ab;
+  --accent: #5145cd;
+  --accent-strong: #3f34ab;
+  --danger: #a3173f;
 
-  --sky: #dcecfb;
-  --mint: #d6f1e5;
-  --lavender: #e6e3fa;
-  --peach: #fde6d7;
-  --rose: #fbe0e4;
-  --butter: #fbf0c8;
+  --sky: #c4e4ff;
+  --mint: #bbf0d8;
+  --lavender: #dacfff;
+  --peach: #ffd9c2;
+  --rose: #ffd6df;
+  --butter: #ffeca8;
 
   --space-1: 0.5rem;
   --space-2: 1rem;
@@ -23,9 +23,12 @@
   --space-5: 3rem;
   --space-6: 4rem;
 
-  --radius-small: 0.5rem;
-  --radius: 0.9rem;
+  --radius-small: 0.75rem;
+  --radius: 1.25rem;
+  --radius-large: 2rem;
+  --radius-pill: 5rem;
   --text-small: 0.875rem;
+  --display: 'Unbounded Variable', 'Onest Variable', sans-serif;
 
   color: var(--ink);
   background: var(--page);
@@ -52,21 +55,33 @@ fieldset {
   margin: 0;
 }
 
-h1 {
-  font-size: 1.75rem;
-  font-weight: 650;
-  line-height: 1.2;
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
-h2 {
-  font-size: 1.2rem;
+h1 {
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem);
   font-weight: 600;
-  line-height: 1.3;
+}
+
+h2 {
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 a {
   color: var(--accent);
+  font-weight: 550;
+  text-underline-offset: 0.2em;
 }
 
 button,
@@ -81,10 +96,15 @@ input:not([type='checkbox']),
 select,
 textarea {
   width: 100%;
-  padding: 0.55rem 0.75rem;
+  padding: 0.7rem 0.9rem;
   background: var(--surface);
-  border: 1px solid var(--control-line);
+  border: 1.5px solid var(--control-line);
   border-radius: var(--radius-small);
+}
+
+textarea {
+  display: block;
+  resize: vertical;
 }
 
 [aria-invalid='true'] {
@@ -92,16 +112,17 @@ textarea {
 }
 
 button {
-  padding: 0.5rem 0.95rem;
-  background: var(--surface);
-  border: 1px solid var(--control-line);
-  border-radius: var(--radius-small);
-  font-weight: 550;
+  padding: 0.65rem 1.25rem;
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
   cursor: pointer;
 }
 
 button:hover {
-  border-color: var(--ink);
+  background: var(--ink);
+  color: white;
 }
 
 button.primary {
@@ -114,12 +135,58 @@ button.primary:hover {
   background: var(--accent-strong);
 }
 
+button.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: white;
+}
+
+button:active {
+  scale: 0.97;
+}
+
 button:disabled {
   opacity: 0.6;
+  scale: none;
   cursor: default;
+}
+
+summary {
+  width: fit-content;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-channel='EMAIL'] {
+  --channel: var(--sky);
+}
+
+[data-channel='TELEGRAM'] {
+  --channel: var(--mint);
+}
+
+[data-channel='DISCORD'] {
+  --channel: var(--lavender);
+}
+
+[data-channel='IN_APP'] {
+  --channel: var(--peach);
+}
+
+[tabindex='-1']:focus {
+  outline: none;
 }
 
 :focus-visible {
   outline: 3px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
