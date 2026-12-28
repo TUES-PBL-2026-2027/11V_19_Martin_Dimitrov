@@ -1,0 +1,21 @@
+.help {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--tint-1);
+  border-radius: var(--radius);
+}
+
+.example {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35rem var(--space-2);
+}
+
+.example dt {
+  font-weight: 600;
+}
+
+.example dd {
+  overflow-wrap: anywhere;
+}

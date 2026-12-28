@@ -10,6 +10,12 @@ export const newApiKeyQuery = queryOptions({
 
 export const channelsQuery = queryOptions({ queryKey: ['channels'], queryFn: notiflow.getChannels })
 
+export const templatesQuery = queryOptions({ queryKey: ['templates'], queryFn: notiflow.getTemplates })
+
+export function templateQuery(id: string) {
+  return queryOptions({ queryKey: ['template', id], queryFn: () => notiflow.getTemplate(id) })
+}
+
 export function notificationQuery(id: string) {
   return queryOptions({ queryKey: ['notifications', 'details', id], queryFn: () => notiflow.getNotification(id) })
 }

@@ -10,6 +10,8 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { SetupPage } from './pages/SetupPage'
+import { EditTemplatePage, NewTemplatePage } from './pages/TemplateFormPages'
+import { TemplatesPage } from './pages/TemplatesPage'
 
 export function App() {
   const [queryClient] = useState(createQueryClient)
@@ -23,6 +25,9 @@ export function App() {
           <Route path="/setup" element={<SetupPage />} />
           <Route element={<Layout />}>
             <Route index element={<HomePage />} />
+            <Route path="/templates" element={<TemplatesPage />} />
+            <Route path="/templates/new" element={<NewTemplatePage />} />
+            <Route path="/templates/:id" element={<EditTemplatePage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

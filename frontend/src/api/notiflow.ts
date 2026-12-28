@@ -50,6 +50,21 @@ export interface Message {
   body: string
 }
 
+export interface TemplateContent {
+  subject?: string | null
+  body: string
+}
+
+export interface TemplateDraft {
+  name: string
+  isDefault: boolean
+  contents: Partial<Record<Channel, TemplateContent>>
+}
+
+export interface Template extends TemplateDraft {
+  id: string
+}
+
 export interface Notification {
   id: string
   channel: Channel
@@ -88,6 +103,12 @@ export const notiflow = {
   updateChannel: (channel: Channel, update: ChannelUpdate) =>
     request<ChannelSettings>('PUT', `/channels/${channel}`, { json: update }),
   removeGmailAccount: () => request('DELETE', '/channels/EMAIL/gmail-account'),
+
+  getTemplates: () => request<Template[]>('GET', '/templates'),
+  getTemplate: (id: string) => request<Template>('GET', `/templates/${id}`),
+  createTemplate: (draft: TemplateDraft) => request<Template>('POST', '/templates', { json: draft }),
+  updateTemplate: (id: string, draft: TemplateDraft) => request<Template>('PUT', `/templates/${id}`, { json: draft }),
+  deleteTemplate: (id: string) => request('DELETE', `/templates/${id}`),
 
   send: (channel: Channel, recipient: string | null, message: Message) =>
     request<{ notifications: { id: string }[] }>('POST', '/notifications', {
