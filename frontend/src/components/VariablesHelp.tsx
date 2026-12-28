@@ -21,8 +21,8 @@ export function VariablesHelp() {
         <dd>Hello Maria, order 1001 was shipped.</dd>
       </dl>
       <p>
-        Names can have letters, digits, dots, hyphens and underscores. If a value is missing, the request is rejected and
-        nothing is sent.
+        Names can have letters, digits, dots, hyphens and underscores. If a value is missing, the request is rejected
+        and nothing is sent.
       </p>
     </section>
   )

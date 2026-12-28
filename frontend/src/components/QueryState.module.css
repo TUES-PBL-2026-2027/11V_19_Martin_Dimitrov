@@ -1,6 +1,7 @@
 .loading {
   padding: var(--space-2) 0;
   color: var(--muted);
+  animation: appear 0.2s 0.3s backwards;
 }
 
 .failed {
@@ -8,4 +9,10 @@
   justify-items: start;
   gap: var(--space-2);
   padding: var(--space-2) 0;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }

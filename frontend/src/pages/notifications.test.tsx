@@ -50,8 +50,18 @@ describe('notifications', () => {
       'GET /timeline/n1': {
         notification: { ...notification, status: 'FAILED' },
         attempts: [
-          { number: 1, outcome: 'TEMPORARY_FAILURE', error: 'The email server is not available', attemptedAt: '2026-01-01T10:00:01Z' },
-          { number: 2, outcome: 'PERMANENT_FAILURE', error: 'Gmail rejected the login.', attemptedAt: '2026-01-01T10:00:31Z' },
+          {
+            number: 1,
+            outcome: 'TEMPORARY_FAILURE',
+            error: 'The email server is not available',
+            attemptedAt: '2026-01-01T10:00:01Z',
+          },
+          {
+            number: 2,
+            outcome: 'PERMANENT_FAILURE',
+            error: 'Gmail rejected the login.',
+            attemptedAt: '2026-01-01T10:00:31Z',
+          },
         ],
       },
     })

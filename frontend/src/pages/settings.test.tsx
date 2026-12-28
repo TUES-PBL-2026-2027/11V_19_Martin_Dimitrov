@@ -73,5 +73,6 @@ describe('settings', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Create a new key' }))
 
     expect(await screen.findByText('nf_rotated')).toBeVisible()
+    expect(screen.getByText('nf_rotated').parentElement).toHaveFocus()
   })
 })

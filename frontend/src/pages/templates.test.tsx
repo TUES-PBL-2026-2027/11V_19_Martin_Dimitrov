@@ -25,6 +25,7 @@ describe('templates', () => {
     })
     renderApp('/templates')
     expect(await screen.findByText(/There are no templates yet/)).toBeVisible()
+    expect(document.title).toBe('Templates - Notiflow')
 
     await user.click(screen.getByRole('link', { name: 'New template' }))
     await user.type(screen.getByLabelText('Name'), 'Welcome')

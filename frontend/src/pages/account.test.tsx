@@ -32,6 +32,24 @@ describe('login', () => {
     expect(screen.getByText('Acme')).toBeVisible()
   })
 
+  it('returns to the page and its filters after the login', async () => {
+    let session = false
+    const calls = stubApi({
+      'GET /business': () => (session ? business : loggedOut()),
+      'GET /timeline': [],
+      'POST /session': () => {
+        session = true
+        return noContent()
+      },
+    })
+    renderApp('/notifications?channel=DISCORD')
+
+    await logIn()
+
+    expect(await screen.findByRole('heading', { name: 'Notifications' })).toBeVisible()
+    expect(calls).toContain('GET /timeline?page=0&size=20&channel=DISCORD')
+  })
+
   it('shows why the login failed', async () => {
     stubApi({ 'GET /business': loggedOut, 'POST /session': loggedOut })
     renderApp('/login')
@@ -39,6 +57,7 @@ describe('login', () => {
     await logIn()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Missing or invalid credentials')
+    expect(screen.getByRole('button', { name: 'Log in' })).toHaveFocus()
   })
 
   it('returns to the login after the logout', async () => {
@@ -74,7 +93,9 @@ describe('registration', () => {
 
   it('shows the errors of the backend next to the fields', async () => {
     stubApi({
-      'POST /businesses': problem(400, 'Invalid request content.', { loginEmail: 'must be a well-formed email address' }),
+      'POST /businesses': problem(400, 'Invalid request content.', {
+        loginEmail: 'must be a well-formed email address',
+      }),
     })
     renderApp('/register')
 

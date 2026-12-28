@@ -5,6 +5,7 @@ import { sessionQuery } from '../api/session'
 import styles from './ApiKey.module.css'
 import { ConfirmButton } from './ConfirmButton'
 import { CopyButton } from './CopyButton'
+import { focus } from './focus'
 
 export function ApiKey() {
   const queryClient = useQueryClient()
@@ -20,9 +21,10 @@ export function ApiKey() {
 
   if (newApiKey) {
     return (
-      <div className={styles.panel}>
+      <div className={styles.panel} ref={rotate.isSuccess ? focus : undefined} tabIndex={-1}>
         <p>
-          <strong>Copy the key now.</strong> It is shown only once. Keep it on your server and never put it on a website.
+          <strong>Copy the key now.</strong> It is shown only once. Keep it on your server and never put it on a
+          website.
         </p>
         <code className={styles.key}>{newApiKey}</code>
         <CopyButton text={newApiKey} />

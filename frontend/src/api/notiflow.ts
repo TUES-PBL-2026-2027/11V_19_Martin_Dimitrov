@@ -104,8 +104,7 @@ export interface NotificationFilter {
 export const notiflow = {
   register: (registration: Registration) =>
     request<{ businessId: string; apiKey: string }>('POST', '/businesses', { json: registration }),
-  login: (credentials: Credentials) =>
-    request('POST', '/session', { form: new URLSearchParams({ ...credentials }) }),
+  login: (credentials: Credentials) => request('POST', '/session', { form: new URLSearchParams({ ...credentials }) }),
   logout: () => request('DELETE', '/session'),
 
   getBusiness: () => request<Business>('GET', '/business'),

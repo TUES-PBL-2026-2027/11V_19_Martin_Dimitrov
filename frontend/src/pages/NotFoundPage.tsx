@@ -1,9 +1,10 @@
 import { Link } from 'react-router'
+import { PageTitle } from '../components/PageTitle'
 
 export function NotFoundPage() {
   return (
     <>
-      <h1>Page not found</h1>
+      <PageTitle>Page not found</PageTitle>
       <p>
         This address does not exist. <Link to="/">Go to the overview</Link>
       </p>

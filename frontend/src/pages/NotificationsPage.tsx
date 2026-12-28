@@ -4,6 +4,7 @@ import { notificationsQuery } from '../api/queries'
 import { useLiveUpdates } from '../api/useLiveUpdates'
 import { allChannels, channelNames } from '../components/channels'
 import { NotificationList } from '../components/NotificationList'
+import { PageTitle } from '../components/PageTitle'
 import { QueryState } from '../components/QueryState'
 import { allStatuses, statusNames } from '../components/statuses'
 import styles from './NotificationsPage.module.css'
@@ -36,10 +37,22 @@ export function NotificationsPage() {
 
   return (
     <>
-      <h1>Notifications</h1>
+      <PageTitle>Notifications</PageTitle>
       <div className={styles.filters}>
-        <Filter label="Channel" value={channel} names={channelNames} options={allChannels} onChange={(value) => change('channel', value)} />
-        <Filter label="Status" value={status} names={statusNames} options={allStatuses} onChange={(value) => change('status', value)} />
+        <Filter
+          label="Channel"
+          value={channel}
+          names={channelNames}
+          options={allChannels}
+          onChange={(value) => change('channel', value)}
+        />
+        <Filter
+          label="Status"
+          value={status}
+          names={statusNames}
+          options={allStatuses}
+          onChange={(value) => change('status', value)}
+        />
       </div>
       {!notifications.data && <QueryState query={notifications} />}
       {notifications.data?.length === 0 && <p className={styles.empty}>No notifications found.</p>}

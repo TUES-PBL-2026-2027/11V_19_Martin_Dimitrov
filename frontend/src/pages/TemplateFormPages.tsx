@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router'
 import { notiflow, type Template, type TemplateDraft } from '../api/notiflow'
 import { templateQuery, templatesQuery } from '../api/queries'
+import { PageTitle } from '../components/PageTitle'
 import { QueryState } from '../components/QueryState'
 import { TemplateForm } from '../components/TemplateForm'
 
@@ -10,7 +11,7 @@ export function NewTemplatePage() {
 
   return (
     <>
-      <h1>New template</h1>
+      <PageTitle>New template</PageTitle>
       <TemplateForm mutation={create} />
     </>
   )
@@ -23,7 +24,7 @@ export function EditTemplatePage() {
 
   return (
     <>
-      <h1>Edit template</h1>
+      <PageTitle>Edit template</PageTitle>
       {template.data ? (
         <TemplateForm key={id} template={template.data} mutation={update} />
       ) : (

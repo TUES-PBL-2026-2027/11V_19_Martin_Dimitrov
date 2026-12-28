@@ -31,8 +31,8 @@ export function ConfirmButton({ label, question, mutation, children }: Props) {
           <button
             type="button"
             className="danger"
-            disabled={mutation.isPending}
-            onClick={() => mutation.mutate(undefined, { onSuccess: close })}
+            aria-disabled={mutation.isPending}
+            onClick={() => !mutation.isPending && mutation.mutate(undefined, { onSuccess: close })}
           >
             {label}
           </button>
