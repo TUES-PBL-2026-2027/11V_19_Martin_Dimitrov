@@ -50,42 +50,56 @@ An online shop has to tell its customers that an order was received, shipped or 
 
 The shop, its customers and its orders are invented.
 
-| | |
-|---|---|
-| <img src="docs/screenshots/setup.png" alt="Setup, step 3 of 5: Connect Discord"><br>**Setup.** Five steps after the registration. Each one can be skipped. | <img src="docs/screenshots/templates.png" alt="A list of five templates with their channels"><br>**Templates.** One template can have a text for several channels. |
-| <img src="docs/screenshots/settings.png" alt="Settings with a switch for each channel"><br>**Settings.** Channels are turned on and off here. Saved credentials are never shown. | |
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/setup.png" alt="Setup, step 3 of 5: Connect Discord"><br>
+      <b>Setup.</b> Five steps after the registration. Each one can be skipped.
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/templates.png" alt="A list of five templates with their channels"><br>
+      <b>Templates.</b> One template can have a text for several channels.
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <img src="docs/screenshots/settings.png" alt="Settings with a switch for each channel"><br>
+      <b>Settings.</b> Channels are turned on and off here. Saved credentials are never shown.
+    </td>
+  </tr>
+</table>
 
 ## How it works
 
-This is the path of one email, Telegram or Discord notification:
+This is the path of one email, Telegram or Discord notification. "Worker" is a background thread of the backend, and "Channel" is the email server, Telegram or Discord.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Shop as Shop backend
-    participant API as Notiflow API
-    participant DB as PostgreSQL
-    participant Worker as Delivery worker
-    participant Channel as Email, Telegram or Discord
+    participant Shop
+    participant API
+    participant DB as Database
+    participant Worker
+    participant Channel
     participant Dashboard
 
     Shop->>API: POST /api/v1/notifications
-    API->>API: Check the key, the limit and the channels, fill in the template
-    API->>DB: Save request, notification (PENDING) and job in one transaction
-    API-->>Shop: 202 Accepted with the ids
+    API->>API: Check and fill in the template
+    API->>DB: Save notification (PENDING)<br/>and job in one transaction
+    API-->>Shop: 202 with the ids
     API-->>Dashboard: Live event: PENDING
 
     loop Every second
-        Worker->>DB: Claim the next due job (SENDING)
+        Worker->>DB: Claim the next job (SENDING)
     end
     Worker-->>Dashboard: Live event: SENDING
     Worker->>Channel: Send the message
     alt Accepted
-        Worker->>DB: Save the attempt (SENT)
-    else Temporary error and attempts are left
-        Worker->>DB: Save the attempt and the next time (RETRYING)
+        Worker->>DB: Save attempt (SENT)
+    else Temporary error, attempts left
+        Worker->>DB: Save attempt and<br/>next time (RETRYING)
     else Permanent error or no attempts left
-        Worker->>DB: Save the attempt (FAILED)
+        Worker->>DB: Save attempt (FAILED)
     end
     Worker-->>Dashboard: Live event: new status
 ```
@@ -508,7 +522,7 @@ All endpoints are in **Swagger UI**: http://localhost:8080/swagger-ui.html (the 
 ## CI/CD
 
 ```mermaid
-flowchart LR
+flowchart TD
     Push([git push]) --> backend[backend: tests and build]
     Push --> frontend[frontend: lint, tests and build]
     backend --> main{Branch main?}
