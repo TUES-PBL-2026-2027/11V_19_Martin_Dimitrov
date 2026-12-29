@@ -10,6 +10,8 @@ export function createBell(notiflowUrl: string, getToken: GetToken) {
   const inbox = createInbox(notiflowUrl, getToken)
   const newLabels = new Map<string, HTMLElement>()
 
+  const bell = document.createElement('notiflow-bell')
+  const root = bell.attachShadow({ mode: 'open' })
   const list = element('ul')
   const note = element('p', { className: 'note', role: 'status' })
   const panel = element('div', { className: 'panel', popover: 'auto', role: 'dialog', ariaLabel: 'Notifications' }, [
@@ -22,10 +24,13 @@ export function createBell(notiflowUrl: string, getToken: GetToken) {
     bellIcon(),
     badge,
   ])
-  panel.addEventListener('beforetoggle', () => {
+  panel.addEventListener('beforetoggle', (event) => {
     const { bottom, right } = button.getBoundingClientRect()
     panel.style.setProperty('--top', `${bottom + 8}px`)
     panel.style.setProperty('--right', `${right}px`)
+    if (event.newState === 'closed' && panel.contains(root.activeElement)) {
+      button.focus()
+    }
   })
 
   function show(messages: Message[]) {
@@ -84,8 +89,6 @@ export function createBell(notiflowUrl: string, getToken: GetToken) {
     setTimeout(() => void keepChecking(), CHECK_EVERY_MS)
   }
 
-  const bell = document.createElement('notiflow-bell')
-  const root = bell.attachShadow({ mode: 'open' })
   // Unlike a <style> element, this also works on websites with a strict Content-Security-Policy.
   const sheet = new CSSStyleSheet()
   sheet.replaceSync(styles)

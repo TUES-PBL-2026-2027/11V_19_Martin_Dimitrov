@@ -1,8 +1,9 @@
+/* Without !important, a rule of the host page such as "* { font-size: 40px }" would win. */
 :host {
-  all: initial;
-  display: inline-block;
-  color: #211f4a;
-  font: 15px / 1.5 system-ui, sans-serif;
+  all: initial !important;
+  display: inline-block !important;
+  color: #211f4a !important;
+  font: 15px / 1.5 system-ui, sans-serif !important;
 }
 
 * {
