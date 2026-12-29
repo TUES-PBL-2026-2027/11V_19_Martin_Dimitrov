@@ -21,17 +21,19 @@ One API that sends notifications by email, Telegram, Discord and in-app inbox, a
 
 1. [What it does](#what-it-does)
 2. [Screenshots](#screenshots)
-3. [How it works](#how-it-works)
-4. [Architecture](#architecture)
-5. [Design patterns](#design-patterns)
-6. [Database](#database)
-7. [Technologies](#technologies)
-8. [Run it](#run-it)
-9. [API](#api)
-10. [CI/CD](#cicd)
-11. [Tests](#tests)
-12. [Known limitations](#known-limitations)
-13. [Author](#author)
+3. [Demo shop](#demo-shop)
+4. [How it works](#how-it-works)
+5. [Architecture](#architecture)
+6. [Design patterns](#design-patterns)
+7. [Database](#database)
+8. [Technologies](#technologies)
+9. [Run it](#run-it)
+10. [API](#api)
+11. [Bell for a website](#bell-for-a-website)
+12. [CI/CD](#cicd)
+13. [Tests](#tests)
+14. [Known limitations](#known-limitations)
+15. [Author](#author)
 
 ## What it does
 
@@ -44,7 +46,7 @@ An online shop has to tell its customers that an order was received, shipped or 
 - **Dashboard** with live statuses, filters and every delivery attempt.
 - **Own sender**: a business can send emails from its own Gmail account.
 - **Encrypted credentials**: Telegram tokens, Discord webhooks and Gmail passwords are stored with AES-256-GCM and never shown again.
-- **Inbox access for a website**: short-lived tokens let a browser read the inbox of one customer.
+- **Bell for a website**: one script tag shows a customer their in-app messages. Short-lived tokens open only the inbox of that customer.
 
 ## Screenshots
 
@@ -68,6 +70,27 @@ The shop, its customers and its orders are invented.
     </td>
   </tr>
 </table>
+
+## Demo shop
+
+[`demo/`](demo) is Pine & Co., an invented online shop. It uses Notiflow like any other business: only through the API, with its own API key.
+
+<img src="docs/screenshots/demo-shop.png" alt="The shop Pine & Co. with three products, the sent request with a hidden API key, the status of each channel and a bell with one unread message" width="900">
+
+- **Place order** sends one request to the chosen channels: the bell, email and Telegram for the customer, and Discord as an alert for the staff.
+- **Ship order** sends a second message. Each event has its own `Idempotency-Key`, so trying again never sends twice.
+- **What happened behind the scenes** shows the request, the live status of each channel and every error of Notiflow.
+- **The API key stays on the server.** The browser gets only a widget token for the demo customer.
+
+### Connect it
+
+Without an API key the shop starts and explains what to do:
+
+1. Create an account in Notiflow and copy the API key.
+2. In the settings, turn on the channels and add the address of the shop to the allowed origins: `http://localhost:8081` with Docker Compose, `http://localhost:8091` on Kubernetes.
+3. Give the key to the shop:
+   - **Docker Compose**: save it as `DEMO_API_KEY` in `.env` and run `docker compose up -d`.
+   - **Kubernetes**: save it as the repository secret `DEMO_API_KEY` and run all jobs of the last pipeline on `main` again. Then restart the shop: `kubectl --context docker-desktop -n notiflow rollout restart deployment/demo`.
 
 ## How it works
 
@@ -337,7 +360,8 @@ The final text is saved with each notification, so editing or deleting a templat
 | nginx | Dashboard and proxy | One address for the dashboard and the API, so the session cookie works without CORS |
 | Testcontainers | Backend tests | The tests use a real PostgreSQL, not an imitation |
 | ArchUnit | Architecture rules | The borders between modules are checked by a test |
-| Vitest and React Testing Library | Dashboard tests | The tests use the page like a person does |
+| Node.js and Express | Backend of the demo shop | Small, and different from Notiflow, like a real customer |
+| Vitest and React Testing Library | Dashboard, bell and shop tests | The tests use the page like a person does |
 | Docker Compose | Local start | One command starts everything |
 | Kubernetes | Deployment | Updates without downtime, health checks and automatic restarts |
 | GitHub Actions | CI/CD | It is next to the code and can use a runner on our own computer |
@@ -381,6 +405,7 @@ You need Git, Docker with Compose, and `openssl` for the random values. On Windo
 |---|---|
 | http://localhost:8080 | Dashboard |
 | http://localhost:8080/swagger-ui.html | API documentation |
+| http://localhost:8081 | [Demo shop](#demo-shop) |
 | http://localhost:8025 | Mailpit, a test mailbox. All emails land here until you configure Gmail |
 
 To stop, press `Ctrl+C`. `docker compose down` removes the containers and keeps the data. `docker compose down -v` also deletes the data.
@@ -400,6 +425,8 @@ To stop, press `Ctrl+C`. `docker compose down` removes the containers and keeps 
 | `SEND_REQUESTS_PER_MINUTE` | no | `60` | Limit of send requests for each business |
 | `DASHBOARD_PORT` | no | `8080` | Port of the dashboard and the API |
 | `MAILPIT_PORT` | no | `8025` | Port of the test mailbox |
+| `DEMO_PORT` | no | `8081` | Port of the demo shop |
+| `DEMO_API_KEY` | no | empty | API key of the business that the demo shop uses |
 | `MAIL_HOST` | no | `mailpit` | SMTP server for businesses without an own Gmail account |
 | `MAIL_PORT` | no | `1025` | SMTP port |
 | `MAIL_TLS` | no | `false` | `true` turns on STARTTLS and the SMTP login |
@@ -428,18 +455,20 @@ Vite prints the address, reloads the page after each change, and sends the API r
 
 ### On Kubernetes
 
-The [pipeline](.github/workflows/ci.yml) deploys every push to `main` to the Kubernetes cluster of Docker Desktop. The dashboard is then on http://localhost:8090.
+The [pipeline](.github/workflows/ci.yml) deploys every push to `main` to the Kubernetes cluster of Docker Desktop. The dashboard is then on http://localhost:8090 and the demo shop on http://localhost:8091.
 
 | Object | What it is |
 |---|---|
-| Deployment `frontend` | nginx with the dashboard. The only part that can be reached from outside |
+| Deployment `frontend` | nginx with the dashboard and the bell. The only way to the backend from outside |
+| Deployment `demo` | The demo shop, 1 replica |
 | Deployment `backend` | The Spring Boot application, 1 replica |
 | StatefulSet `postgres` | The database, with a 1 GiB volume |
 | Deployment `mailpit` | The test mailbox, only inside the cluster |
 | ConfigMap `notiflow-config` | Normal settings |
 | Secret `notiflow-secrets` | Passwords and keys. The pipeline creates it from the GitHub secrets |
+| Secret `demo-secrets` | The API key of the demo shop. Empty while the GitHub secret `DEMO_API_KEY` is missing |
 
-The old pod works until the new one is ready, so an update has no downtime. The backend has startup, readiness and liveness probes. The backend and the frontend run without root rights.
+The old pod works until the new one is ready, so an update has no downtime. The backend has startup, readiness and liveness probes. The backend, the frontend and the demo shop run without root rights.
 
 <details>
 <summary><b>Set up the deployment</b></summary>
@@ -448,8 +477,8 @@ The old pod works until the new one is ready, so an update has no downtime. The 
 
 1. Turn on Kubernetes in Docker Desktop. The context must be named `docker-desktop`.
 2. Install a [self-hosted runner](https://docs.github.com/en/actions/hosting-your-own-runners) for the repository on the same Windows computer. It needs Docker, `kubectl`, JDK 25 and Node.js 24.
-3. Add four repository secrets: `DATABASE_PASSWORD`, `NOTIFLOW_INVITE_CODE`, `NOTIFLOW_ENCRYPTION_KEY` and `NOTIFLOW_WIDGET_SECRET`.
-4. In a fork, change the image names in `ci.yml`, `k8s/backend.yaml` and `k8s/frontend.yaml`.
+3. Add four repository secrets: `DATABASE_PASSWORD`, `NOTIFLOW_INVITE_CODE`, `NOTIFLOW_ENCRYPTION_KEY` and `NOTIFLOW_WIDGET_SECRET`. The fifth, `DEMO_API_KEY`, is optional.
+4. In a fork, change the image names in `ci.yml`, `k8s/backend.yaml`, `k8s/frontend.yaml` and `k8s/demo.yaml`.
 5. Push to `main`.
 
 Check the result:
@@ -519,25 +548,57 @@ All endpoints are in **Swagger UI**: http://localhost:8080/swagger-ui.html (the 
 
 </details>
 
+## Bell for a website
+
+`/widget.js` shows a bell with the number of unread messages. It opens a list, newest first, and marks a message as read when it is opened.
+
+1. Turn on the channel In-app inbox, and add the address of the website to the allowed origins in the settings.
+2. Give your own backend an endpoint that creates a token. The API key must never reach the browser.
+
+   ```bash
+   curl -X POST http://localhost:8080/api/v1/widget-tokens \
+     -H "X-API-Key: nf_FAKE_KEY_REPLACE_ME" \
+     -H "Content-Type: application/json" \
+     -d '{"recipient": "customer-42"}'
+   ```
+
+   Take the recipient from the login of the customer, not from the request. Otherwise anybody could read the messages of somebody else.
+
+3. Put the script where the bell should appear. `data-get-token` is the name of a function that returns the token.
+
+   ```html
+   <script src="http://localhost:8080/widget.js" data-get-token="getInboxToken" async></script>
+   <script>
+     async function getInboxToken() {
+       const response = await fetch('/your-token-endpoint', { method: 'POST' })
+       return (await response.json()).token
+     }
+   </script>
+   ```
+
+The bell checks for new messages every 5 seconds and calls the function again before a token ends. It shows message text as plain text, and its styles and the styles of the website do not mix. A website with a Content-Security-Policy must allow the address of Notiflow in `script-src` and `connect-src`.
+
 ## CI/CD
 
 ```mermaid
 flowchart TD
     Push([git push]) --> backend[backend: tests and build]
     Push --> frontend[frontend: lint, tests and build]
+    Push --> demo[demo: lint, tests and build]
     backend --> main{Branch main?}
     frontend --> main
+    demo --> main
     main -- no --> Stop([Done])
-    main -- yes --> image[image: build and push both images to GHCR]
+    main -- yes --> image[image: build and push the images to GHCR]
     image --> deploy[deploy: apply k8s and wait for the rollout]
     deploy -- ready --> Live([New version is running])
-    deploy -- failed --> Back([Roll back both apps])
+    deploy -- failed --> Back([Roll back all apps])
 ```
 
-1. Every push runs `backend` and `frontend`. If one fails, nothing else starts.
-2. On `main`, `image` builds two Docker images. Their tag is the commit SHA, so it is always clear which code is running.
-3. `deploy` creates the Secret, applies the files from [`k8s/`](k8s) and waits until all pods are ready.
-4. If that fails, the pipeline returns the backend and the frontend to their previous images. Settings and database changes are not rolled back.
+1. Every push runs `backend`, `frontend` and `demo`. If one fails, nothing else starts.
+2. On `main`, `image` builds three Docker images. Their tag is the commit SHA, so it is always clear which code is running.
+3. `deploy` creates the Secrets, applies the files from [`k8s/`](k8s) and waits until all pods are ready.
+4. If that fails, the pipeline returns the backend, the frontend and the demo shop to their previous images. Settings and database changes are not rolled back.
 
 The jobs run on a self-hosted Windows runner, because the cluster is on the same computer.
 
@@ -550,6 +611,8 @@ The jobs run on a self-hosted Windows runner, because the cluster is on the same
 | Channels | Accepted messages, temporary and permanent errors | Mailpit for email, a local HTTP server for Telegram and Discord |
 | Architecture | The borders between layers and modules | ArchUnit |
 | Dashboard | The pages, the API client and the live updates | Vitest and React Testing Library |
+| Bell | New tokens, plain text, reading, a blocked website | Vitest with jsdom |
+| Demo shop | Orders, errors, and that the API key never reaches the browser or the log | Vitest with a fake Notiflow |
 
 Backend, in `backend/`. It needs JDK 25 and a running Docker:
 
@@ -557,7 +620,7 @@ Backend, in `backend/`. It needs JDK 25 and a running Docker:
 ./mvnw verify
 ```
 
-Dashboard, in `frontend/`. It needs Node.js 24:
+Dashboard and bell in `frontend/`, shop in `demo/`. Both need Node.js 24:
 
 ```bash
 npm ci
@@ -572,7 +635,8 @@ npm run build
 - **Only one backend instance.** Sessions, rate limits and live connections are in memory. A restart logs everybody out.
 - **Not tested with the real Telegram and Discord.** The tests use a local server instead of them. The Gmail account of a business is tested only with Mailpit.
 - **Cluster emails go to Mailpit** unless the business connects its own Gmail account. They are lost when the Mailpit pod restarts.
-- **No inbox widget.** The API for it is ready, but the part that a website would show is not.
+- **The bell shows the latest 50 messages** and needs a browser from 2024 or newer.
+- **The demo shop forgets its orders** when it restarts. All its visitors are the same demo customer.
 - **The dashboard sends only test messages.** Real notifications come from the API.
 - **No password change or reset**, no email verification and no account deletion.
 - **No HTTPS and no database backups** in the Kubernetes setup. It is made for one computer.

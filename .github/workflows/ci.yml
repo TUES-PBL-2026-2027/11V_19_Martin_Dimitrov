@@ -50,7 +50,7 @@ jobs:
     needs: [backend, frontend, demo]
     strategy:
       matrix:
-        app: [backend, frontend]
+        app: [backend, frontend, demo]
     runs-on: [self-hosted, Windows]
     timeout-minutes: 20
     permissions:
@@ -106,24 +106,35 @@ jobs:
             metadata = @{ name = 'notiflow-secrets'; namespace = 'notiflow' }
             data = $data
           } | ConvertTo-Json | kubectl --context docker-desktop apply -f -
+      - name: Create the Secret of the demo shop
+        env:
+          # Optional. The shop works without the key and explains the setup.
+          DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
+        run: |
+          @{
+            apiVersion = 'v1'
+            kind = 'Secret'
+            metadata = @{ name = 'demo-secrets'; namespace = 'notiflow' }
+            data = @{ DEMO_API_KEY = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("$env:DEMO_API_KEY")) }
+          } | ConvertTo-Json | kubectl --context docker-desktop apply -f -
       - name: Apply the configuration, postgres and mailpit
         run: kubectl --context docker-desktop apply -f k8s/config.yaml -f k8s/postgres.yaml -f k8s/mailpit.yaml
       - name: Remember the running images
         id: before
         run: |
-          foreach ($app in 'backend', 'frontend') {
+          foreach ($app in 'backend', 'frontend', 'demo') {
             $image = kubectl --context docker-desktop -n notiflow get deployment $app --ignore-not-found -o 'jsonpath={.spec.template.spec.containers[0].image}'
             "$app=$image" >> $env:GITHUB_OUTPUT
           }
-      - name: Apply the backend and the frontend
+      - name: Apply the applications
         run: |
-          foreach ($app in 'backend', 'frontend') {
+          foreach ($app in 'backend', 'frontend', 'demo') {
             (Get-Content "k8s/$app.yaml") -replace ':COMMIT_SHA', ":$env:GITHUB_SHA" | kubectl --context docker-desktop apply -f -
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
       - name: Wait for the rollout
         run: |
-          foreach ($workload in 'statefulset/postgres', 'deployment/mailpit', 'deployment/backend', 'deployment/frontend') {
+          foreach ($workload in 'statefulset/postgres', 'deployment/mailpit', 'deployment/backend', 'deployment/frontend', 'deployment/demo') {
             kubectl --context docker-desktop -n notiflow rollout status $workload --timeout=5m
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
@@ -138,7 +149,7 @@ jobs:
           BEFORE: ${{ toJSON(steps.before.outputs) }}
         run: |
           $before = $env:BEFORE | ConvertFrom-Json
-          foreach ($app in 'backend', 'frontend') {
+          foreach ($app in 'backend', 'frontend', 'demo') {
             $image = kubectl --context docker-desktop -n notiflow get deployment $app --ignore-not-found -o 'jsonpath={.spec.template.spec.containers[0].image}'
             if (-not $before.$app -or $image -eq $before.$app) { "Nothing to roll back for $app"; continue }
             kubectl --context docker-desktop -n notiflow rollout undo deployment/$app
