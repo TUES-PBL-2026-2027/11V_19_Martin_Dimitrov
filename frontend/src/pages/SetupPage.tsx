@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { channelsQuery, newApiKeyQuery } from '../api/queries'
 import { useLiveUpdates } from '../api/useLiveUpdates'
 import { ApiKey } from '../components/ApiKey'
+import { ChannelCard } from '../components/ChannelCard'
 import { ChannelForm } from '../components/ChannelForm'
 import type { ExternalChannel } from '../components/channels'
 import { focus } from '../components/focus'
@@ -88,15 +89,16 @@ function ChannelStep({ channel, onNext }: { channel: ExternalChannel; onNext: ()
 function TestStep({ onNext }: { onNext: () => void }) {
   useLiveUpdates()
   const channels = useQuery(channelsQuery)
-  const enabled = channels.data?.filter((settings) => settings.enabled)
 
   return (
     <>
-      {!enabled && <QueryState query={channels} />}
-      {enabled?.length === 0 && <p>No channel is turned on yet. You can turn them on later in the settings.</p>}
-      {enabled?.map(({ channel }) => (
-        <TestMessage key={channel} channel={channel} />
-      ))}
+      <h2>Channels</h2>
+      <p>You can send a test over every channel that is on.</p>
+      {channels.data?.map((settings) => (
+        <ChannelCard key={settings.channel} settings={settings}>
+          {settings.enabled && <TestMessage channel={settings.channel} />}
+        </ChannelCard>
+      )) ?? <QueryState query={channels} />}
       <StepButton label="Finish" onClick={onNext} />
     </>
   )
