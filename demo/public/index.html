@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pine &amp; Co.</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/shop.js"></script>
+  </head>
+  <body>
+    <header>
+      <img src="/favicon.svg" alt="" width="40" />
+      <div>
+        <p class="brand">Pine &amp; Co.</p>
+        <p class="muted">Signed in as <span id="customer"></span></p>
+      </div>
+      <div id="bell"></div>
+    </header>
+
+    <main>
+      <section id="setup" class="card wide" hidden>
+        <h2>Connect the shop to Notiflow</h2>
+        <p>The shop works, but it has no API key, so it cannot send messages yet.</p>
+        <ol>
+          <li>Create an account in <a id="notiflow">Notiflow</a> and copy the API key.</li>
+          <li>Turn on the channels in the settings and add <code id="origin"></code> to the allowed origins.</li>
+          <li>
+            With Docker Compose, save the key as <code>DEMO_API_KEY</code> in <code>.env</code> and run
+            <code>docker compose up -d</code>. On Kubernetes, save it as the GitHub secret
+            <code>DEMO_API_KEY</code>, run the pipeline again and restart the shop.
+          </li>
+        </ol>
+      </section>
+
+      <p id="problem" class="error wide" role="alert" hidden></p>
+
+      <form id="order" class="card">
+        <h1>Quiet things for a warm home</h1>
+        <fieldset id="products">
+          <legend>Choose a product</legend>
+        </fieldset>
+        <fieldset>
+          <legend>How should we keep you updated?</legend>
+          <label class="choice"><input type="checkbox" name="channels" value="IN_APP" checked /> Bell on this page</label>
+          <label class="choice"><input type="checkbox" name="channels" value="EMAIL" checked /> Email</label>
+          <input name="email" type="email" aria-label="Email address" placeholder="ana@example.com" required />
+          <label class="choice"><input type="checkbox" name="channels" value="TELEGRAM" /> Telegram</label>
+          <input name="telegramChatId" aria-label="Telegram chat id" placeholder="Chat id, for example 123456789" disabled required />
+        </fieldset>
+        <fieldset>
+          <legend>For the staff of the shop</legend>
+          <label class="choice"><input type="checkbox" name="channels" value="DISCORD" checked /> Alert on Discord</label>
+        </fieldset>
+        <button class="primary">Place order</button>
+      </form>
+
+      <section class="card">
+        <h2>What happened behind the scenes</h2>
+        <p id="empty" class="muted">Place an order to see what the shop sends to Notiflow.</p>
+        <div id="events" aria-live="polite"></div>
+        <button id="ship" type="button" class="primary" hidden>Ship order</button>
+      </section>
+    </main>
+  </body>
+</html>
