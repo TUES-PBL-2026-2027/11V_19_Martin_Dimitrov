@@ -45,7 +45,8 @@ describe('setup', () => {
       await screen.findByRole('heading', { name: title })
       await userEvent.click(screen.getByRole('button', { name: 'Skip this step' }))
     }
-    expect(await screen.findByText(/No channel is turned on yet/)).toBeVisible()
+    expect(await screen.findAllByRole('switch')).toHaveLength(4)
+    expect(screen.queryByRole('button', { name: 'Send test' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Finish' }))
 
     expect(await screen.findByRole('heading', { name: 'Overview' })).toBeVisible()
@@ -88,6 +89,26 @@ describe('setup', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid credential for TELEGRAM')
     expect(screen.getByRole('heading', { name: 'Connect Telegram' })).toBeVisible()
+  })
+
+  it('offers a test for every channel that is on and turns on others', async () => {
+    let settings = channels.map((channel) => ({ ...channel, enabled: channel.channel === 'DISCORD' }))
+    stubApi({
+      'GET /business': business,
+      'GET /channels': () => settings,
+      'PUT /channels/EMAIL': () => {
+        settings = settings.map((channel) => ({ ...channel, enabled: channel.enabled || channel.channel === 'EMAIL' }))
+        return {}
+      },
+    })
+    renderApp('/setup?step=5')
+
+    expect(await screen.findByRole('region', { name: 'Test for Discord' })).toBeVisible()
+    expect(screen.getAllByRole('button', { name: 'Send test' })).toHaveLength(1)
+    await userEvent.click(screen.getByRole('switch', { name: 'Email' }))
+
+    expect(await screen.findByRole('region', { name: 'Test for Email' })).toBeVisible()
+    expect(screen.getAllByRole('button', { name: 'Send test' })).toHaveLength(2)
   })
 
   it('sends a test message and follows its status', async () => {

@@ -45,18 +45,47 @@ describe('settings', () => {
     await waitFor(() => expect(screen.getByRole('switch', { name: 'In-app inbox' })).toBeChecked())
   })
 
-  it('explains why a channel cannot be turned on', async () => {
+  it('opens the connection when the credential is missing and saves it with the switch', async () => {
+    let settings = channels
+    const saved: unknown[] = []
     stubApi({
       'GET /business': business,
-      'GET /channels': channels,
-      'PUT /channels/DISCORD': problem(400, 'DISCORD needs a credential before it can be enabled'),
+      'GET /channels': () => settings,
+      'PUT /channels/TELEGRAM': ({ json }) => {
+        saved.push(json)
+        settings = channels.map((channel) =>
+          channel.channel === 'TELEGRAM' ? { ...channel, enabled: true, hasCredential: true } : channel,
+        )
+        return {}
+      },
+    })
+    renderApp('/settings')
+    const telegram = await screen.findByRole('switch', { name: 'Telegram' })
+
+    await userEvent.click(telegram)
+    expect(screen.getByLabelText('Bot token')).toBeVisible()
+    expect(telegram).not.toBeChecked()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Bot token'), 'token')
+    await userEvent.click(telegram)
+
+    await waitFor(() => expect(telegram).toBeChecked())
+    expect(saved).toEqual([{ enabled: true, credential: 'token' }])
+  })
+
+  it('removes the error of the switch after the connection was saved', async () => {
+    stubApi({
+      'GET /business': business,
+      'GET /channels': channels.map((channel) => ({ ...channel, hasCredential: true })),
+      'PUT /channels/DISCORD': ({ json }) => ('credential' in (json as object) ? {} : problem(400, 'Not possible')),
     })
     renderApp('/settings')
 
     await userEvent.click(await screen.findByRole('switch', { name: 'Discord' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Not possible')
+    await userEvent.type(screen.getByLabelText('Webhook URL'), 'https://discord.com/x{Enter}')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('DISCORD needs a credential')
-    expect(screen.getByRole('switch', { name: 'Discord' })).not.toBeChecked()
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 
   it('replaces the API key only after a confirmation', async () => {

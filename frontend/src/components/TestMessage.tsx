@@ -18,8 +18,7 @@ export function TestMessage({ channel }: { channel: Channel }) {
   const sentId = send.data?.notifications[0]?.id
 
   return (
-    <section className={styles.test}>
-      <h2>{channelNames[channel]}</h2>
+    <section className={styles.test} aria-label={`Test for ${channelNames[channel]}`}>
       <Form
         mutation={send}
         submitLabel="Send test"
