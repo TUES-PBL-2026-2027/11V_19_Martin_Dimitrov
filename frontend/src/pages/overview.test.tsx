@@ -23,7 +23,7 @@ describe('overview', () => {
     FakeEventSource.emit('status')
 
     expect(await screen.findByRole('link', { name: /Order shipped/ })).toHaveAttribute('href', '/notifications/n1')
-    expect(screen.getByText('10')).toBeVisible()
+    expect(await screen.findByText('10')).toBeVisible()
     expect(screen.getByText('9')).toBeVisible()
     expect(screen.getByRole('link', { name: 'Failed 2' })).toHaveAttribute(
       'href',

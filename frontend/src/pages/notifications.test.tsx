@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeEventSource } from '../test/FakeEventSource'
@@ -19,7 +19,7 @@ describe('notifications', () => {
     await userEvent.selectOptions(screen.getByLabelText('Status'), 'Failed')
 
     expect(await screen.findByText('No notifications found.')).toBeVisible()
-    expect(calls).toContain('GET /timeline?page=0&size=20&channel=EMAIL&status=FAILED')
+    await waitFor(() => expect(calls).toContain('GET /timeline?page=0&size=20&channel=EMAIL&status=FAILED'))
   })
 
   it('opens older pages until the last one', async () => {
