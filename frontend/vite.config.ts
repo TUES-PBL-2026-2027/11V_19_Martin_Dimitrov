@@ -11,5 +11,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // Only a limit for tests that hang. The defaults are too short when the computer is busy.
+    testTimeout: 60_000,
+    expect: { poll: { timeout: 10_000 } },
   },
 })

@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
+
+// The default of one second is too short when the computer is busy.
+configure({ asyncUtilTimeout: 10_000 })
 
 afterEach(() => {
   cleanup()

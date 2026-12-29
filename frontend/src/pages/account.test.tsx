@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FakeEventSource } from '../test/FakeEventSource'
@@ -47,7 +47,7 @@ describe('login', () => {
     await logIn()
 
     expect(await screen.findByRole('heading', { name: 'Notifications' })).toBeVisible()
-    expect(calls).toContain('GET /timeline?page=0&size=20&channel=DISCORD')
+    await waitFor(() => expect(calls).toContain('GET /timeline?page=0&size=20&channel=DISCORD'))
   })
 
   it('shows why the login failed', async () => {
