@@ -1,0 +1,142 @@
+/* Without !important, a rule of the host page such as "* { font-size: 40px }" would win. */
+:host {
+  all: initial !important;
+  display: inline-block !important;
+  color: #211f4a !important;
+  font: 15px / 1.5 system-ui, sans-serif !important;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #ffffff;
+  border: 1.5px solid #8583ab;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:hover,
+summary:hover {
+  background: #f5f4ff;
+}
+
+:focus-visible {
+  outline: 3px solid #5145cd;
+  outline-offset: 2px;
+}
+
+svg {
+  width: 22px;
+  fill: currentColor;
+}
+
+.badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  padding: 0 5px;
+  background: #5145cd;
+  border-radius: 10px;
+  color: #ffffff;
+  font: 600 12px / 20px system-ui, sans-serif;
+  text-align: center;
+}
+
+.panel {
+  --width: min(360px, calc(100% - 16px));
+
+  position: fixed;
+  inset: var(--top) auto auto clamp(8px, calc(var(--right) - var(--width)), calc(100% - var(--width) - 8px));
+  width: var(--width);
+  max-height: calc(100dvh - var(--top) - 8px);
+  padding: 16px 8px 8px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e2dffa;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgb(33 31 74 / 18%);
+  color: inherit;
+}
+
+h2,
+.note {
+  padding: 0 12px 8px;
+}
+
+h2 {
+  font-size: 17px;
+}
+
+.note {
+  color: #5a5880;
+}
+
+.note:empty {
+  display: none;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  border-top: 1px solid #e2dffa;
+}
+
+summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+summary:focus-visible {
+  outline-offset: -3px;
+}
+
+.title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.new {
+  padding: 0 8px;
+  background: #5145cd;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+time {
+  grid-column: 1;
+  color: #5a5880;
+  font-size: 13px;
+}
+
+details p {
+  padding: 0 12px 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
