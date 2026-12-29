@@ -80,12 +80,29 @@ jobs:
           NOTIFLOW_INVITE_CODE: ${{ secrets.NOTIFLOW_INVITE_CODE }}
           NOTIFLOW_ENCRYPTION_KEY: ${{ secrets.NOTIFLOW_ENCRYPTION_KEY }}
           NOTIFLOW_WIDGET_SECRET: ${{ secrets.NOTIFLOW_WIDGET_SECRET }}
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
         run: |
-          $data = @{}
+          $values = @{}
           foreach ($key in 'DATABASE_PASSWORD', 'NOTIFLOW_INVITE_CODE', 'NOTIFLOW_ENCRYPTION_KEY', 'NOTIFLOW_WIDGET_SECRET') {
             $value = [Environment]::GetEnvironmentVariable($key)
             if (-not $value) { throw "The repository secret $key is missing" }
-            $data[$key] = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($value))
+            $values[$key] = $value
+          }
+          # Optional. The Secret overrides the ConfigMap, so without these two emails go to mailpit.
+          if ($env:MAIL_USERNAME -and $env:MAIL_PASSWORD) {
+            $values += @{
+              MAIL_HOST = 'smtp.gmail.com'
+              MAIL_PORT = '587'
+              MAIL_TLS = 'true'
+              MAIL_USERNAME = $env:MAIL_USERNAME
+              MAIL_PASSWORD = $env:MAIL_PASSWORD
+              MAIL_FROM = $env:MAIL_USERNAME
+            }
+          }
+          $data = @{}
+          foreach ($key in $values.Keys) {
+            $data[$key] = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($values[$key]))
           }
           @{
             apiVersion = 'v1'

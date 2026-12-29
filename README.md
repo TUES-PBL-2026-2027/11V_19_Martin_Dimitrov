@@ -449,8 +449,9 @@ The old pod works until the new one is ready, so an update has no downtime. The 
 1. Turn on Kubernetes in Docker Desktop. The context must be named `docker-desktop`.
 2. Install a [self-hosted runner](https://docs.github.com/en/actions/hosting-your-own-runners) for the repository on the same Windows computer. It needs Docker, `kubectl`, JDK 25 and Node.js 24.
 3. Add four repository secrets: `DATABASE_PASSWORD`, `NOTIFLOW_INVITE_CODE`, `NOTIFLOW_ENCRYPTION_KEY` and `NOTIFLOW_WIDGET_SECRET`.
-4. In a fork, change the image names in `ci.yml`, `k8s/backend.yaml` and `k8s/frontend.yaml`.
-5. Push to `main`.
+4. Optional: add `MAIL_USERNAME` (a Gmail address) and `MAIL_PASSWORD` (its [app password](https://support.google.com/accounts/answer/185833)) as secrets too. Without them, emails go to Mailpit.
+5. In a fork, change the image names in `ci.yml`, `k8s/backend.yaml` and `k8s/frontend.yaml`.
+6. Push to `main`.
 
 Check the result:
 
@@ -461,7 +462,7 @@ curl http://localhost:8090/actuator/info
 
 The second command shows the commit that is running.
 
-To read the emails in the cluster, open http://localhost:8026 after this command:
+To read the emails in Mailpit, open http://localhost:8026 after this command:
 
 ```bash
 kubectl --context docker-desktop -n notiflow port-forward service/mailpit 8026:8025
@@ -571,7 +572,7 @@ npm run build
 - **A message can arrive twice.** If a worker stops after sending and before saving the result, the message is sent again.
 - **Only one backend instance.** Sessions, rate limits and live connections are in memory. A restart logs everybody out.
 - **Not tested with the real Telegram and Discord.** The tests use a local server instead of them. The Gmail account of a business is tested only with Mailpit.
-- **Cluster emails go to Mailpit** unless the business connects its own Gmail account. They are lost when the Mailpit pod restarts.
+- **Cluster emails go to Mailpit** unless a Gmail account is set in the repository secrets or connected by the business. They are lost when the Mailpit pod restarts.
 - **No inbox widget.** The API for it is ready, but the part that a website would show is not.
 - **The dashboard sends only test messages.** Real notifications come from the API.
 - **No password change or reset**, no email verification and no account deletion.

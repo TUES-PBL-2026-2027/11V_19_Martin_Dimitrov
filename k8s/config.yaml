@@ -1,5 +1,6 @@
 # The Secret notiflow-secrets is created by the pipeline and is never committed. Its keys:
 # DATABASE_PASSWORD, NOTIFLOW_INVITE_CODE, NOTIFLOW_ENCRYPTION_KEY, NOTIFLOW_WIDGET_SECRET
+# and, if Gmail is configured, the MAIL_ values, which override the ones below
 apiVersion: v1
 kind: ConfigMap
 metadata:
