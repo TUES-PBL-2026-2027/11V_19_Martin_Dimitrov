@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp } from '../src/app.js'
 
 const API_KEY = 'nf_FAKE_KEY_FOR_TESTS'
-const FORM = { productId: 'candle', email: 'ana@example.com', telegramChatId: '42', channels: ['IN_APP', 'EMAIL', 'TELEGRAM', 'DISCORD'] }
+const FORM = { productId: 'candle', email: 'martin@example.com', telegramChatId: '42', channels: ['IN_APP', 'EMAIL', 'TELEGRAM', 'DISCORD'] }
 
 interface Received {
   path: string
@@ -71,8 +71,8 @@ describe('orders', () => {
     expect(sent).toHaveLength(1)
     expect(sent[0]?.headers['x-api-key']).toBe(API_KEY)
     expect(sent[0]?.body.channels).toEqual([
-      { channel: 'IN_APP', recipient: 'customer-ana' },
-      { channel: 'EMAIL', recipient: 'ana@example.com' },
+      { channel: 'IN_APP', recipient: 'customer-martin' },
+      { channel: 'EMAIL', recipient: 'martin@example.com' },
       { channel: 'TELEGRAM', recipient: '42' },
       { channel: 'DISCORD' },
     ])
@@ -130,7 +130,7 @@ describe('widget token', () => {
     const shop = await openShop(url)
 
     expect((await shop('POST', '/api/widget-token')).json()).toEqual({ token: 'widget-token' })
-    expect(received[0]?.body).toEqual({ recipient: 'customer-ana' })
+    expect(received[0]?.body).toEqual({ recipient: 'customer-martin' })
   })
 })
 

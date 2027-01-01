@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { NotiflowError, type Channel, type Notiflow, type Notification } from './notiflow.js'
 
-export const CUSTOMER = { id: 'customer-ana', name: 'Ana Petrova' }
+export const CUSTOMER = { id: 'customer-martin', name: 'Martin' }
 
 export const PRODUCTS = [
   { id: 'candle', name: 'Cedar candle', price: '18 €' },

@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 
 const SHOP = {
   products: [{ id: 'candle', name: 'Cedar candle', price: '18 €' }],
-  customer: 'Ana Petrova',
+  customer: 'Martin',
   notiflowUrl: 'http://notiflow.example',
   ready: true,
 }
@@ -41,7 +41,7 @@ it('places an order with the chosen channels and shows what was sent', async () 
   const fetchMock = stubShop({ 'GET /api/shop': SHOP, 'POST /api/orders': ORDER })
   await import('../src/page/shop.js')
   find('[value=TELEGRAM]')?.click()
-  Object.assign(find('[name=email]') ?? {}, { value: 'ana@example.com' })
+  Object.assign(find('[name=email]') ?? {}, { value: 'martin@example.com' })
   Object.assign(find('[name=telegramChatId]') ?? {}, { value: '42' })
 
   find('#order button')?.click()
@@ -49,7 +49,7 @@ it('places an order with the chosen channels and shows what was sent', async () 
   await vi.waitFor(() => expect(find('#events')?.textContent).toContain('order-o1-placed'))
   expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1].body))).toEqual({
     productId: 'candle',
-    email: 'ana@example.com',
+    email: 'martin@example.com',
     telegramChatId: '42',
     channels: ['IN_APP', 'EMAIL', 'TELEGRAM', 'DISCORD'],
   })
